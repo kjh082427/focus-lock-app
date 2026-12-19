@@ -1,0 +1,207 @@
+package app.focuslock.lock
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import app.focuslock.data.*
+import app.focuslock.settings.SettingsService
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+class FakeEnforcer : LockEnforcer {
+    var started = 0; var ended = 0
+    override fun onLockStarted() { started++ }
+    override fun onLockEnded() { ended++ }
+}
+
+class FakePolicy : NotificationPolicy {
+    var current = "ORIGINAL"
+    val applied = mutableListOf<Boolean>()
+    val restored = mutableListOf<String?>()
+    override fun apply(notifOn: Boolean): String {
+        applied += notifOn
+        return current.also { current = "LOCKED_$notifOn" }
+    }
+    override fun restore(prev: String?) { restored += prev; prev?.let { current = it } }
+}
+
+class FakeScheduler : Scheduler {
+    val scheduled = mutableListOf<Long>(); var cancelled = 0
+    override fun scheduleEnd(atEpochMs: Long) { scheduled += atEpochMs }
+    override fun cancelEnd() { cancelled++ }
+}
+
+@RunWith(RobolectricTestRunner::class)
+class LockEngineTest {
+    private val zone = ZoneId.of("Asia/Seoul")
+    private val H = 3_600_000L
+    private val MIN = 60_000L
+    private lateinit var db: AppDatabase
+    private lateinit var repo: Repository
+    private lateinit var settings: SettingsService
+    private val enforcer = FakeEnforcer()
+    private val policy = FakePolicy()
+    private val scheduler = FakeScheduler()
+    private var now = LocalDateTime.of(2026, 12, 5, 10, 0).atZone(zone).toInstant().toEpochMilli()
+    private var elapsed = 1_000_000L
+    private var boot = 3
+
+    private fun engine() = LockEngine(
+        repo, settings, SessionFinisher(repo, zone), enforcer, policy, scheduler,
+        { now }, { elapsed }, { boot },
+    )
+
+    private fun advance(ms: Long) { now += ms; elapsed += ms }
+
+    private fun sessionCount() =
+        db.openHelper.readableDatabase.query("SELECT COUNT(*) FROM FocusSession").use { it.moveToFirst(); it.getInt(0) }
+
+    @Before fun setUp() {
+        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext<Context>(), AppDatabase::class.java)
+            .allowMainThreadQueries().build()
+        repo = Repository(db)
+        settings = SettingsService(repo) { LocalDate.of(2026, 12, 5) }
+        runBlocking { settings.setPin("1234", "1234") }
+    }
+
+    @After fun tearDown() = db.close()
+
+    @Test fun startTimedSideEffects() = runBlocking {
+        val start = now
+        assertTrue(engine().start(LockMode.TIMED, H, notifOn = false).isSuccess)
+        val s = repo.lockState()
+        assertTrue(s.active)
+        assertEquals(LockMode.TIMED, s.mode)
+        assertEquals(start, s.startedAt)
+        assertEquals(start + H, s.endAt)
+        assertFalse(s.notifOn)
+        assertEquals(0L, s.focusedMs)
+        assertEquals(elapsed, s.lastElapsed)
+        assertEquals(boot, s.lastBootCount)
+        assertEquals("ORIGINAL", s.prevDnd)
+        assertEquals(listOf(false), policy.applied)
+        assertEquals(1, enforcer.started)
+        assertEquals(listOf(start + H), scheduler.scheduled)
+    }
+
+    @Test fun startUnlimitedSchedulesNothing() = runBlocking {
+        assertTrue(engine().start(LockMode.UNLIMITED, null, notifOn = true).isSuccess)
+        assertNull(repo.lockState().endAt)
+        assertTrue(scheduler.scheduled.isEmpty())
+    }
+
+    @Test fun startFailures() = runBlocking {
+        val e = engine()
+        assertTrue(e.start(LockMode.TIMED, null, true).isFailure)
+        assertTrue(e.start(LockMode.TIMED, 0, true).isFailure)
+        assertTrue(e.start(LockMode.TIMED, -5, true).isFailure)
+        assertFalse(repo.lockState().active)
+        assertTrue(e.start(LockMode.UNLIMITED, null, true).isSuccess)
+        assertTrue(e.start(LockMode.UNLIMITED, null, true).isFailure) // already active
+        assertEquals(1, policy.applied.size)
+    }
+
+    @Test fun startFailsWithoutPin() = runBlocking {
+        repo.saveSettings(repo.settings().copy(pinHash = null, pinSalt = null))
+        assertTrue(engine().start(LockMode.UNLIMITED, null, true).isFailure)
+        assertFalse(repo.lockState().active)
+        assertEquals(0, enforcer.started)
+    }
+
+    @Test fun wrongPinManyTimesKeepsLock() = runBlocking {
+        val e = engine()
+        e.start(LockMode.UNLIMITED, null, true)
+        repeat(50) { assertTrue(e.unlock("0000").isFailure) }
+        assertTrue(repo.lockState().active)
+        assertEquals(0, enforcer.ended)
+        assertTrue(policy.restored.isEmpty())
+        assertEquals(0, sessionCount())
+    }
+
+    @Test fun correctPinEndsAndRestores() = runBlocking {
+        val e = engine()
+        e.start(LockMode.TIMED, H, true)
+        advance(20 * MIN)
+        val r = e.unlock("1234").getOrThrow()
+        assertEquals(20 * MIN, r.focusedMs)
+        assertEquals(listOf<String?>("ORIGINAL"), policy.restored)
+        assertEquals(1, scheduler.cancelled)
+        assertEquals(1, enforcer.ended)
+        assertFalse(repo.lockState().active)
+        assertEquals(0L, repo.lockState().focusedMs)
+        assertEquals(1, sessionCount())
+        assertEquals(r, e.lastResult())
+    }
+
+    @Test fun recoverAfterEndAtFinishesOnce() = runBlocking {
+        engine().start(LockMode.TIMED, H, true)
+        advance(2 * H)
+        val e = engine() // fresh process
+        val r = e.recover()
+        assertNotNull(r)
+        assertEquals(r, e.lastResult())
+        assertNull(e.recover())
+        assertNull(engine().recover())
+        assertEquals(1, sessionCount())
+        assertFalse(repo.lockState().active)
+        assertEquals(listOf<String?>("ORIGINAL"), policy.restored)
+    }
+
+    @Test fun recoverActiveReappliesKeepingPrevDnd() = runBlocking {
+        engine().start(LockMode.TIMED, H, true)
+        advance(10 * MIN)
+        val e = engine()
+        assertNull(e.recover())
+        val s = repo.lockState()
+        assertTrue(s.active)
+        assertEquals("ORIGINAL", s.prevDnd)
+        assertEquals(10 * MIN, s.focusedMs)
+        assertEquals(listOf(true, true), policy.applied)
+        assertEquals(2, enforcer.started)
+        assertEquals(s.endAt, scheduler.scheduled.last())
+        e.unlock("1234")
+        assertEquals(listOf<String?>("ORIGINAL"), policy.restored)
+    }
+
+    @Test fun recoverAfterRebootSkipsOffTime() = runBlocking {
+        val e = engine()
+        e.start(LockMode.UNLIMITED, null, true)
+        advance(10 * MIN); e.tick()
+        // phone off for 2h, then reboot: elapsed restarts near 0
+        now += 2 * H
+        boot += 1
+        elapsed = 5 * MIN
+        engine().recover()
+        assertEquals(15 * MIN, repo.lockState().focusedMs)
+    }
+
+    @Test fun unlimitedNeverEndsViaTick() = runBlocking {
+        val e = engine()
+        e.start(LockMode.UNLIMITED, null, true)
+        repeat(10) { advance(5 * H); e.tick() }
+        assertTrue(repo.lockState().active)
+        assertEquals(50 * H, repo.lockState().focusedMs)
+        assertEquals(0, sessionCount())
+    }
+
+    @Test fun tickTimedEndsExactlyAtEndAt() = runBlocking {
+        val e = engine()
+        e.start(LockMode.TIMED, H, true)
+        advance(H - 1); e.tick()
+        assertTrue(repo.lockState().active)
+        assertEquals(H - 1, repo.lockState().focusedMs)
+        advance(1); e.tick()
+        assertFalse(repo.lockState().active)
+        assertEquals(H, e.lastResult()!!.focusedMs)
+        e.tick()
+        assertEquals(1, sessionCount())
+    }
+}
