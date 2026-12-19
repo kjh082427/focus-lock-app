@@ -26,11 +26,15 @@ class FakePolicy : NotificationPolicy {
     var current = "ORIGINAL"
     val applied = mutableListOf<Boolean>()
     val restored = mutableListOf<String?>()
+    var failNextRestore = false
     override fun apply(notifOn: Boolean): String {
         applied += notifOn
         return current.also { current = "LOCKED_$notifOn" }
     }
-    override fun restore(prev: String?) { restored += prev; prev?.let { current = it } }
+    override fun restore(prev: String?) {
+        if (failNextRestore) { failNextRestore = false; throw IllegalStateException("crash") }
+        restored += prev; prev?.let { current = it }
+    }
 }
 
 class FakeScheduler : Scheduler {
@@ -60,6 +64,9 @@ class LockEngineTest {
     )
 
     private fun advance(ms: Long) { now += ms; elapsed += ms }
+
+    private fun sessionEndedAt() =
+        db.openHelper.readableDatabase.query("SELECT endedAt FROM FocusSession").use { it.moveToFirst(); it.getLong(0) }
 
     private fun sessionCount() =
         db.openHelper.readableDatabase.query("SELECT COUNT(*) FROM FocusSession").use { it.moveToFirst(); it.getInt(0) }
@@ -142,17 +149,36 @@ class LockEngineTest {
     }
 
     @Test fun recoverAfterEndAtFinishesOnce() = runBlocking {
+        val start = now
         engine().start(LockMode.TIMED, H, true)
         advance(2 * H)
         val e = engine() // fresh process
         val r = e.recover()
         assertNotNull(r)
+        assertEquals(H, r!!.focusedMs)
+        assertEquals(start + H, sessionEndedAt())
         assertEquals(r, e.lastResult())
         assertNull(e.recover())
         assertNull(engine().recover())
         assertEquals(1, sessionCount())
         assertFalse(repo.lockState().active)
         assertEquals(listOf<String?>("ORIGINAL"), policy.restored)
+    }
+
+    @Test fun crashBeforeRestoreIsRepairedByRecover() = runBlocking {
+        val e = engine()
+        e.start(LockMode.UNLIMITED, null, true)
+        advance(10 * MIN)
+        policy.failNextRestore = true
+        assertTrue(runCatching { e.unlock("1234") }.isFailure)
+        assertEquals("ORIGINAL", repo.lockState().prevDnd) // kept for repair
+        assertNull(engine().recover())
+        assertEquals(listOf<String?>("ORIGINAL"), policy.restored)
+        assertEquals(1, sessionCount())
+        assertNull(repo.lockState().prevDnd)
+        assertFalse(repo.lockState().active)
+        assertNull(engine().recover())
+        assertEquals(1, policy.restored.size)
     }
 
     @Test fun recoverActiveReappliesKeepingPrevDnd() = runBlocking {

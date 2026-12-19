@@ -32,11 +32,13 @@ class LockEngine(
         if (mode == LockMode.TIMED && (durationMs == null || durationMs <= 0)) return fail("잠금 시간이 올바르지 않습니다")
         val t = now()
         val endAt = if (mode == LockMode.TIMED) t + durationMs!! else null
-        repo.saveLockState(LockState(
+        val active = LockState(
             active = true, mode = mode, startedAt = t, endAt = endAt, notifOn = notifOn,
             focusedMs = 0, lastElapsed = elapsed(), lastBootCount = bootCount(),
-            prevDnd = policy.apply(notifOn),
-        ))
+        )
+        // 활성 행을 먼저 저장하고 정책을 건다 — 정책만 걸리고 기록이 없는 상태를 피한다.
+        repo.saveLockState(active)
+        repo.saveLockState(active.copy(prevDnd = policy.apply(notifOn)))
         enforcer.onLockStarted()
         endAt?.let { scheduler.scheduleEnd(it) }
         Result.success(Unit)
@@ -57,7 +59,11 @@ class LockEngine(
 
     suspend fun recover(): FinishResult? = mutex.withLock {
         val s = repo.lockState()
-        if (!s.active) return null
+        if (!s.active) {
+            // 종료 정산 뒤 DND 복원 전에 죽었으면 여기서 마저 복원한다.
+            if (s.prevDnd != null) cleanUp(s.prevDnd)
+            return null
+        }
         if (expired(s)) return finish(s, EndReason.TIMEOUT)
         policy.apply(s.notifOn) // 반환값은 이미 바뀐 상태라 버린다 — 원래 prevDnd 유지
         enforcer.onLockStarted()
@@ -75,16 +81,34 @@ class LockEngine(
         return s.copy(focusedMs = a.focusedMs, lastElapsed = a.lastElapsed, lastBootCount = a.bootCount)
     }
 
-    /** 뮤텍스 안에서만 호출. 정산과 비활성화를 한 트랜잭션으로 묶어 중복 기록을 막는다. */
+    /** 시간 만료: endAt 이후 흐른 시간은 빼고, 잠금 길이를 넘지 않게 자른다. */
+    private fun timedOut(s: LockState): LockState {
+        val endAt = s.endAt!!
+        val add = accrued(s).focusedMs - s.focusedMs
+        val over = (now() - endAt).coerceAtLeast(0)
+        val focused = s.focusedMs + (add - over).coerceAtLeast(0)
+        return s.copy(focusedMs = minOf(focused, endAt - s.startedAt))
+    }
+
+    /**
+     * 뮤텍스 안에서만 호출. 정산과 비활성화를 한 트랜잭션으로 묶어 중복 기록을 막고,
+     * prevDnd는 복원이 끝날 때까지 남겨 둔다(그 사이 죽으면 recover가 복원).
+     */
     private suspend fun finish(s: LockState, reason: EndReason): FinishResult {
+        val (final, endedAt) = if (reason == EndReason.TIMEOUT) timedOut(s) to s.endAt!! else accrued(s) to now()
         val r = repo.inTransaction {
-            finisher.finish(accrued(s), now(), reason).also { repo.saveLockState(LockState()) }
+            finisher.finish(final, endedAt, reason).also { repo.saveLockState(LockState(prevDnd = s.prevDnd)) }
         }
-        policy.restore(s.prevDnd)
+        last = r
+        cleanUp(s.prevDnd)
+        return r
+    }
+
+    private suspend fun cleanUp(prevDnd: String?) {
+        policy.restore(prevDnd)
         enforcer.onLockEnded()
         scheduler.cancelEnd()
-        last = r
-        return r
+        repo.saveLockState(LockState())
     }
 
     private fun <T> fail(msg: String): Result<T> = Result.failure(IllegalStateException(msg))
