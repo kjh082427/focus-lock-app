@@ -8,7 +8,7 @@ import app.focuslock.ui.LockActivity
 
 class FocusAccessibilityService : AccessibilityService() {
     private lateinit var allowed: AllowedPackages
-    private var lastLaunch = 0L
+    private val throttle = LaunchThrottle()
 
     override fun onServiceConnected() {
         allowed = AllowedPackages(SystemPackageSources(this))
@@ -18,10 +18,9 @@ class FocusAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || !LockFlag.active) return
         val pkg = event.packageName?.toString() ?: return
-        if (pkg == packageName || allowed.isAllowed(pkg)) return
-        val now = SystemClock.elapsedRealtime()
-        if (now - lastLaunch < 300) return
-        lastLaunch = now
+        if (pkg == packageName) { throttle.shouldLaunch(pkg, packageName, 0); return }
+        if (allowed.isAllowed(pkg)) return
+        if (!throttle.shouldLaunch(pkg, packageName, SystemClock.elapsedRealtime())) return
         // Verify on device: Android 16 background-activity-launch limits may block this.
         startActivity(
             Intent(this, LockActivity::class.java).addFlags(

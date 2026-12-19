@@ -14,14 +14,14 @@ class AllowedPackagesTest {
         override fun sms() = s
         override fun inCallUi() = inCall
         override fun keyboard() = k
-        override fun systemUi() = "com.android.systemui"
+        override fun systemPackages() = listOf("com.android.systemui", "com.android.phone", "com.android.server.telecom")
         override fun self() = "app.focuslock"
     }
 
     @Test fun allowsPhoneSmsInCallKeyboardSystemSelf() {
         val a = AllowedPackages(Fake())
         listOf("com.dialer", "com.sms", "com.incall1", "com.incall2", "com.keyboard",
-            "com.android.systemui", "app.focuslock").forEach { assertTrue(it, a.isAllowed(it)) }
+            "com.android.systemui", "com.android.phone", "com.android.server.telecom", "app.focuslock").forEach { assertTrue(it, a.isAllowed(it)) }
     }
 
     @Test fun deniesSettingsAndOthers() {
