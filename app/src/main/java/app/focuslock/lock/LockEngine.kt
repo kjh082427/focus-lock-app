@@ -20,6 +20,8 @@ class LockEngine(
     private val now: () -> Long,
     private val elapsed: () -> Long,
     private val bootCount: () -> Int,
+    /** 종료 정산이 끝날 때마다 호출(UI가 놓친 결과 표시용). */
+    private val onFinished: (FinishResult) -> Unit = {},
 ) {
     // 변경 작업은 전부 이 뮤텍스 안에서 상태를 다시 읽는다(tick·unlock·알람 동시 종료 방지).
     // ponytail: 인스턴스 단위 잠금 — 앱 전체에서 LockEngine 하나만 써야 한다.
@@ -117,6 +119,7 @@ class LockEngine(
             finisher.finish(final, endedAt, reason).also { repo.saveLockState(LockState(prevDnd = s.prevDnd)) }
         }
         last = r
+        onFinished(r)
         cleanUp(s.prevDnd)
         return r
     }

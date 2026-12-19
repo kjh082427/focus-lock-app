@@ -19,6 +19,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -53,8 +55,14 @@ object AppGraph {
             now = System::currentTimeMillis,
             elapsed = SystemClock::elapsedRealtime,
             bootCount = { Settings.Global.getInt(app.contentResolver, Settings.Global.BOOT_COUNT, 0) },
+            onFinished = { _pendingResult.value = it },
         )
     }
+
+    private val _pendingResult = MutableStateFlow<FinishResult?>(null)
+    /** 종료됐지만 아직 화면에 보여 주지 않은 결과. 보여 주는 쪽이 [consumeResult]로 비운다. */
+    val pendingResult: StateFlow<FinishResult?> get() = _pendingResult
+    fun consumeResult() { _pendingResult.value = null }
 
     suspend fun awaitRecovered() = _recovered.await()
 

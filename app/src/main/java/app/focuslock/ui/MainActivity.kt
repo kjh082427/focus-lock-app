@@ -37,8 +37,10 @@ class MainActivity : ComponentActivity() {
                 val status = remember(resumes) { readSetup(this) }
                 var pinSet by remember { mutableStateOf<Boolean?>(null) }
                 LaunchedEffect(resumes) { pinSet = AppGraph.settings.hasPin() }
+                val pending by AppGraph.pendingResult.collectAsState()
                 when {
                     pinSet == null -> {}
+                    pending != null -> ResultScreen(pending!!) { AppGraph.consumeResult() }
                     !status.ok || pinSet != true -> OnboardingScreen(status, pinSet == true) { pinSet = true }
                     else -> Tabs(recovered, resumes)
                 }
