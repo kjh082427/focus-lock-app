@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.focuslock.data.LockState
-import app.focuslock.lock.FinishResult
 import app.focuslock.platform.AppGraph
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -37,38 +36,43 @@ class LockActivity : ComponentActivity() {
         val scope = rememberCoroutineScope()
         var state by remember { mutableStateOf<LockState?>(null) }
         var loaded by remember { mutableStateOf(false) }
-        var result by remember { mutableStateOf<FinishResult?>(null) }
+        val pending by AppGraph.pendingResult.collectAsState()
         var showPad by remember { mutableStateOf(false) }
         var error by remember { mutableStateOf<String?>(null) }
         var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
 
+        var boot by remember { mutableIntStateOf(0) }
+
         LaunchedEffect(Unit) {
-            var wasActive = false
             AppGraph.repository.lockStateFlow().collect { st ->
+                // 열린 시점에 잠금도 보여 줄 결과도 없으면 닫는다. 이후의 종료는 pendingResult가
+                // 늦게 채워질 수 있으니(Room 방출이 onFinished보다 빠를 수 있음) 닫지 않는다.
+                if (!loaded && st?.active != true && AppGraph.pendingResult.value == null) onFinish()
                 state = st; loaded = true
-                val active = st?.active == true
-                if (active) wasActive = true
-                else if (result == null) {
-                    // 잠금이 스스로 끝났거나(TIMEOUT), 처음부터 잠금이 없었다.
-                    val r = AppGraph.pendingResult.value ?: if (wasActive) AppGraph.lockEngine.lastResult() else null
-                    if (r != null) { AppGraph.consumeResult(); result = r } else onFinish()
-                }
             }
         }
-        LaunchedEffect(Unit) { while (true) { now = SystemClock.elapsedRealtime(); delay(1000) } }
+        LaunchedEffect(Unit) {
+            while (true) {
+                now = SystemClock.elapsedRealtime()
+                boot = Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, 0)
+                delay(1000)
+            }
+        }
 
-        result?.let { ResultScreen(it, onDone = onFinish); return }
         val st = state
-        if (!loaded || st == null || !st.active) return
-        val boot = Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, 0)
+        if (!loaded) return
+        if (st?.active != true) {
+            pending?.let { ResultScreen(it, onDone = { AppGraph.consumeResult(); onFinish() }) }
+            return
+        }
         val ms = displayFocusedMs(st, now, boot)
         Surface(Modifier.fillMaxSize()) {
             if (showPad) {
                 Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    PinPad("비밀번호 입력", error, onCancel = { showPad = false; error = null }, onComplete = { pin ->
+                    PinPad("비밀번호 입력", error, onTyping = { error = null }, onCancel = { showPad = false; error = null }, onComplete = { pin ->
                         scope.launch {
                             AppGraph.unlock(pin).fold(
-                                { AppGraph.consumeResult(); result = it },
+                                { /* 결과는 엔진 onFinished → pendingResult로 표시된다 */ },
                                 { error = it.message ?: "비밀번호가 틀렸습니다" },
                             )
                         }

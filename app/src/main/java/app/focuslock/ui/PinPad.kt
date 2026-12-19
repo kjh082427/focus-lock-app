@@ -11,9 +11,10 @@ import androidx.compose.ui.unit.dp
 
 /** 숫자 4자리 패드. 입력값은 화면·로그·저장 상태에 남기지 않는다(점으로만 표시). */
 @Composable
-fun PinPad(title: String, error: String?, onComplete: (String) -> Unit, onCancel: () -> Unit) {
+fun PinPad(title: String, error: String?, onComplete: (String) -> Unit, onCancel: () -> Unit, onTyping: () -> Unit = {}) {
     var digits by remember { mutableStateOf("") }
     fun press(d: String) {
+        onTyping()
         val n = digits + d
         if (n.length == 4) { digits = ""; onComplete(n) } else digits = n
     }

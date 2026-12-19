@@ -58,9 +58,11 @@ class LockEngineTest {
     private var elapsed = 1_000_000L
     private var boot = 3
 
+    private var finished = 0
+
     private fun engine() = LockEngine(
         repo, settings, SessionFinisher(repo, zone), enforcer, policy, scheduler,
-        { now }, { elapsed }, { boot },
+        { now }, { elapsed }, { boot }, { finished++ },
     )
 
     private fun advance(ms: Long) { now += ms; elapsed += ms }
@@ -80,6 +82,17 @@ class LockEngineTest {
     }
 
     @After fun tearDown() = db.close()
+
+    @Test fun onFinishedFiresOncePerEnd() = runBlocking {
+        val e = engine()
+        e.start(LockMode.UNLIMITED, null, true); advance(MIN)
+        e.unlock("1234"); assertEquals(1, finished)
+        e.start(LockMode.TIMED, 10 * MIN, true); advance(10 * MIN)
+        assertFalse(e.tick()); assertEquals(2, finished)
+        e.tick(); e.recover(); assertEquals(2, finished)
+        e.start(LockMode.TIMED, 10 * MIN, true); advance(11 * MIN)
+        e.recover(); e.recover(); assertEquals(3, finished)
+    }
 
     @Test fun startTimedSideEffects() = runBlocking {
         val start = now
