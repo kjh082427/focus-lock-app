@@ -72,6 +72,17 @@ class LockEngine(
         null
     }
 
+    /**
+     * 잠금 중 DND가 바깥에서 바뀌면 정책만 다시 건다. 반환값(이미 바뀐 상태)은 버려서
+     * 원래 prevDnd를 지킨다. 뮤텍스 안이라 종료 직후 정책이 다시 걸리는 경쟁이 없다.
+     */
+    suspend fun reapplyPolicy(allow: (active: Boolean) -> Boolean): Boolean = mutex.withLock {
+        val s = repo.lockState()
+        if (!allow(s.active) || !s.active) return@withLock false
+        policy.apply(s.notifOn)
+        true
+    }
+
     suspend fun lastResult(): FinishResult? = last
 
     private fun expired(s: LockState) = s.mode == LockMode.TIMED && s.endAt != null && now() >= s.endAt

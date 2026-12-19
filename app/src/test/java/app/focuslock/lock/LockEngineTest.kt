@@ -230,4 +230,17 @@ class LockEngineTest {
         e.tick()
         assertEquals(1, sessionCount())
     }
+
+    @Test fun reapplyPolicyKeepsPrevDndAndSkipsWhenInactive() = runBlocking {
+        val e = engine()
+        assertFalse(e.reapplyPolicy { it })
+        assertTrue(policy.applied.isEmpty())
+        e.start(LockMode.UNLIMITED, null, false)
+        policy.current = "USER_TURNED_OFF"
+        assertTrue(e.reapplyPolicy { it })
+        assertEquals(listOf(false, false), policy.applied)
+        assertEquals("ORIGINAL", repo.lockState().prevDnd)
+        assertFalse(e.reapplyPolicy { false })
+        assertEquals(2, policy.applied.size)
+    }
 }

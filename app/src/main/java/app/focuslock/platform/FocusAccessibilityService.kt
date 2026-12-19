@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import app.focuslock.ui.LockActivity
+import kotlinx.coroutines.launch
 
 class FocusAccessibilityService : AccessibilityService() {
     private lateinit var allowed: AllowedPackages
@@ -12,7 +13,13 @@ class FocusAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         allowed = AllowedPackages(SystemPackageSources(this))
-        // Task 11: call recover() here
+        // 재부팅 뒤 시스템이 접근성 서비스를 다시 켜면 여기서 복구하고 잠금 화면을 띄운다.
+        AppGraph.scope.launch {
+            AppGraph.recover()
+            if (LockFlag.active) startActivity(
+                Intent(this@FocusAccessibilityService, LockActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
