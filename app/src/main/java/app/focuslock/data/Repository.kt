@@ -6,6 +6,8 @@ import java.time.YearMonth
 
 class Repository(private val db: AppDatabase) {
     suspend fun lockState(): LockState = db.lockState().get() ?: LockState().also { db.lockState().put(it) }
+    /** 행이 아직 없으면 null. */
+    fun lockStateFlow(): Flow<LockState?> = db.lockState().flow()
     suspend fun saveLockState(s: LockState) = db.lockState().put(s)
 
     suspend fun settings(): Settings = db.settings().get() ?: Settings().also { db.settings().put(it) }

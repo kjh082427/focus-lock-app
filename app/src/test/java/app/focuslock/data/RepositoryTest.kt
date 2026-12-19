@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -48,6 +49,12 @@ class RepositoryTest {
         assertEquals(2 * 60 * 60 * 1000L, repo.settings().dailyGoalMs)
         repo.saveLockState(repo.lockState().copy(active = true))
         assertTrue(repo.lockState().active)
+    }
+
+    @Test fun lockStateFlowReflectsSave() = runBlocking {
+        assertNull(repo.lockStateFlow().first())
+        repo.saveLockState(LockState(active = true))
+        assertTrue(repo.lockStateFlow().first()!!.active)
     }
 
     @Test fun inTransactionReturnsValue() = runBlocking {

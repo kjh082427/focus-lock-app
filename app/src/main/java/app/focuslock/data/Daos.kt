@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface LockStateDao {
     @Query("SELECT * FROM LockState WHERE id = 1") suspend fun get(): LockState?
+    @Query("SELECT * FROM LockState WHERE id = 1") fun flow(): Flow<LockState?>
     @Insert(onConflict = REPLACE) suspend fun put(s: LockState)
 }
 

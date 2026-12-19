@@ -35,7 +35,9 @@ fun HomeScreen(ready: Boolean, setupOk: Boolean, refresh: Int) {
     var m by rememberSaveable { mutableStateOf("0") }
     var notif by rememberSaveable { mutableStateOf(true) }
     var msg by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(mode, h, m, notif) { msg = null }
     val scope = rememberCoroutineScope()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val durMs = ((h.toLongOrNull() ?: 0) * 60 + (m.toLongOrNull() ?: 0)) * 60_000
     val timedOk = mode == LockMode.UNLIMITED || durMs > 0
 
@@ -62,7 +64,9 @@ fun HomeScreen(ready: Boolean, setupOk: Boolean, refresh: Int) {
         }
         Button(enabled = ready && setupOk && timedOk, onClick = {
             scope.launch {
-                msg = AppGraph.startLock(mode, if (mode == LockMode.TIMED) durMs else null, notif).exceptionOrNull()?.message
+                val r = AppGraph.startLock(mode, if (mode == LockMode.TIMED) durMs else null, notif)
+                msg = r.exceptionOrNull()?.message
+                if (r.isSuccess) ctx.startActivity(android.content.Intent(ctx, LockActivity::class.java))
             }
         }) { Text("잠금 시작") }
         when {
