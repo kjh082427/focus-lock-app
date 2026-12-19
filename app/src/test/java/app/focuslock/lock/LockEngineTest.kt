@@ -243,4 +243,27 @@ class LockEngineTest {
         assertFalse(e.reapplyPolicy { false })
         assertEquals(2, policy.applied.size)
     }
+
+    @Test fun tickReportsActiveInsideMutex() = runBlocking {
+        val e = engine()
+        assertFalse(e.tick())
+        e.start(LockMode.TIMED, H, true)
+        advance(10 * MIN)
+        assertTrue(e.tick())
+        advance(H)
+        assertFalse(e.tick()) // TIMEOUT tick
+        assertFalse(e.tick())
+        assertEquals(1, sessionCount())
+    }
+
+    @Test fun recoverActiveReportsStateInsideMutex() = runBlocking {
+        assertFalse(engine().recoverActive())
+        engine().start(LockMode.TIMED, H, true)
+        advance(10 * MIN)
+        assertTrue(engine().recoverActive())
+        advance(H)
+        assertFalse(engine().recoverActive())
+        assertEquals(1, sessionCount())
+        assertFalse(repo.lockState().active)
+    }
 }

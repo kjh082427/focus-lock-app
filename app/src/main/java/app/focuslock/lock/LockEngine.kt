@@ -44,10 +44,11 @@ class LockEngine(
         Result.success(Unit)
     }
 
-    suspend fun tick() = mutex.withLock {
+    /** 뮤텍스 안에서 판단한 "아직 잠금 중" 여부를 돌려준다. */
+    suspend fun tick(): Boolean = mutex.withLock {
         val s = repo.lockState()
-        if (!s.active) return@withLock
-        if (expired(s)) finish(s, EndReason.TIMEOUT) else repo.saveLockState(accrued(s))
+        if (!s.active) return@withLock false
+        if (expired(s)) { finish(s, EndReason.TIMEOUT); false } else { repo.saveLockState(accrued(s)); true }
     }
 
     suspend fun unlock(pin: String): Result<FinishResult> = mutex.withLock {
@@ -57,7 +58,12 @@ class LockEngine(
         Result.success(finish(s, EndReason.PIN))
     }
 
-    suspend fun recover(): FinishResult? = mutex.withLock {
+    suspend fun recover(): FinishResult? = mutex.withLock { recoverLocked() }
+
+    /** recover() 후 잠금이 여전히 활성인지 — 같은 뮤텍스 구간 안에서 읽는다. */
+    suspend fun recoverActive(): Boolean = mutex.withLock { recoverLocked(); repo.lockState().active }
+
+    private suspend fun recoverLocked(): FinishResult? {
         val s = repo.lockState()
         if (!s.active) {
             // 종료 정산 뒤 DND 복원 전에 죽었으면 여기서 마저 복원한다.
@@ -69,7 +75,7 @@ class LockEngine(
         enforcer.onLockStarted()
         repo.saveLockState(accrued(s))
         s.endAt?.let { scheduler.scheduleEnd(it) }
-        null
+        return null
     }
 
     /**

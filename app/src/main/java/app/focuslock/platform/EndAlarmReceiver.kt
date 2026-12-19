@@ -12,7 +12,7 @@ class EndAlarmReceiver : BroadcastReceiver() {
         AppGraph.scope.launch {
             try {
                 AppGraph.awaitRecovered()
-                AppGraph.tick()
+                if (!AppGraph.lockEngine.tick()) AppGraph.pokeService()
             } finally { pending.finish() }
         }
     }

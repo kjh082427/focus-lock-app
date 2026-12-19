@@ -15,13 +15,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** 활성 잠금 동안 상시 알림 + 30초마다 tick. 결과는 AppGraph.lockEngine.lastResult()에 남는다. */
 class LockService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var loop: Job? = null
+    @Volatile private var latestStartId = 0
+    private val wake = Channel<Unit>(Channel.CONFLATED)
     private val guard = ReapplyGuard()
     private val dndReceiver = DndChangeReceiver {
         scope.launch {
@@ -40,11 +43,18 @@ class LockService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        latestStartId = startId
         startForeground(NOTIF_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        wake.trySend(Unit)
         if (loop?.isActive != true) loop = scope.launch {
             AppGraph.awaitRecovered()
-            while (!AppGraph.tick()) delay(TICK_MS)
-            stopSelf()
+            while (true) {
+                // startId를 tick 전에 잡는다: tick 뒤에 새 잠금이 서비스를 다시 시작했으면
+                // stopSelfResult가 false를 돌려주고, 루프는 계속 돈다.
+                val id = latestStartId
+                if (!AppGraph.lockEngine.tick() && stopSelfResult(id)) break
+                withTimeoutOrNull(TICK_MS) { wake.receive() }
+            }
         }
         return START_STICKY
     }

@@ -14,6 +14,7 @@ import app.focuslock.lock.LockEngine
 import app.focuslock.lock.SessionFinisher
 import app.focuslock.settings.SettingsService
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -32,7 +33,10 @@ object AppGraph {
     lateinit var policy: DndNotificationPolicy; private set
     lateinit var lockEngine: LockEngine; private set
 
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Default +
+            CoroutineExceptionHandler { _, e -> Log.e("AppGraph", "uncaught in app scope", e) },
+    )
     private val _recovered = CompletableDeferred<Unit>()
     /** 프로세스 시작 직후 첫 recover()가 끝나면 완료. start()는 반드시 이 뒤에(남은 prevDnd 보호). */
     val recovered: Deferred<Unit> get() = _recovered
@@ -57,11 +61,8 @@ object AppGraph {
     /** 모든 복구 진입점(앱 시작·접근성 연결·부팅·알람)이 부른다. 여러 번 불러도 안전. */
     suspend fun recover() {
         try {
-            lockEngine.recover()
-            if (repository.lockState().active) {
-                LockFlag.active = true
-                startService()
-            }
+            // LockFlag는 enforcer가 뮤텍스 안에서 켠다 — 여기서 다시 쓰면 동시 해제를 덮어쓴다.
+            if (lockEngine.recoverActive()) startService()
         } catch (e: Exception) {
             Log.e("AppGraph", "recover failed", e)
         } finally {
@@ -76,19 +77,15 @@ object AppGraph {
     }
 
     suspend fun unlock(pin: String): Result<FinishResult> =
-        lockEngine.unlock(pin).onSuccess { onLockEnded() }
+        lockEngine.unlock(pin).onSuccess { pokeService() }
 
-    /** 서비스 tick과 종료 알람이 함께 쓴다. 잠금이 끝났으면 true. */
-    suspend fun tick(): Boolean {
-        lockEngine.tick()
-        val ended = !repository.lockState().active
-        if (ended) onLockEnded()
-        return ended
-    }
-
-    private fun onLockEnded() {
-        LockFlag.active = false
-        app.stopService(Intent(app, LockService::class.java))
+    /**
+     * 잠금이 끝났을 때 서비스를 직접 stopService 하지 않는다(그 사이 새 잠금이 시작됐을 수 있다).
+     * 대신 깨워서 서비스가 스스로 tick → stopSelfResult(startId)로 멈추게 한다.
+     * 서비스가 안 떠 있으면 백그라운드 startService가 막힐 수 있지만, 그때는 멈출 것도 없다.
+     */
+    fun pokeService() {
+        runCatching { app.startService(Intent(app, LockService::class.java)) }
     }
 
     private fun startService() {
