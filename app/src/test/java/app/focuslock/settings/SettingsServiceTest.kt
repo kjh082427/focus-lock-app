@@ -77,6 +77,20 @@ class SettingsServiceTest {
         assertTrue(svc.setDailyGoal(MAX_DAY_MS).isSuccess)
     }
 
+    @Test fun pinAndGoalRefusedWhileLocked() = runBlocking {
+        svc.setPin("1234", "1234")
+        val before = repo.settings()
+        repo.saveLockState(LockState(active = true))
+        assertTrue(svc.setPin("5678", "5678").isFailure)
+        assertEquals("잠금 중에는 변경할 수 없습니다", svc.setDailyGoal(3 * H).exceptionOrNull()?.message)
+        assertEquals(before, repo.settings())
+        assertTrue(svc.checkPin("1234"))
+        repo.saveLockState(LockState())
+        assertTrue(svc.setPin("5678", "5678").isSuccess)
+        assertTrue(svc.setDailyGoal(3 * H).isSuccess)
+        assertEquals(3 * H, repo.settings().dailyGoalMs)
+    }
+
     @Test fun goalUpdatesTodayRecordOnly() = runBlocking {
         repo.saveDaily(DailyRecord("2026-12-18", totalMs = 1, goalMs = 2 * H))
         repo.saveDaily(DailyRecord("2026-12-19", totalMs = 5, goalMs = 2 * H, starAwarded = true))

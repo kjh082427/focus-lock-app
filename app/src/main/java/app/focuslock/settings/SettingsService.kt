@@ -9,6 +9,7 @@ class SettingsService(private val repo: Repository, private val today: () -> Loc
 
     /** 현재 비밀번호 없이 언제든 재설정 가능(명세). */
     suspend fun setPin(pin: String, confirm: String): Result<Unit> {
+        if (repo.lockState().active) return lockedFailure()
         if (!pinRegex.matches(pin)) return Result.failure(IllegalArgumentException("비밀번호는 숫자 4자리여야 합니다"))
         if (pin != confirm) return Result.failure(IllegalArgumentException("비밀번호 확인이 일치하지 않습니다"))
         val salt = PinHasher.newSalt()
@@ -26,7 +27,10 @@ class SettingsService(private val repo: Repository, private val today: () -> Loc
         return PinHasher.hash(pin, salt) == h
     }
 
+    private fun lockedFailure(): Result<Unit> = Result.failure(IllegalStateException("잠금 중에는 변경할 수 없습니다"))
+
     suspend fun setDailyGoal(ms: Long): Result<Unit> {
+        if (repo.lockState().active) return lockedFailure()
         if (ms <= 0) return Result.failure(IllegalArgumentException("목표는 0보다 커야 합니다"))
         if (ms > MAX_DAY_MS) return Result.failure(IllegalArgumentException("목표는 최대 15시간입니다"))
         val date = today().toString()

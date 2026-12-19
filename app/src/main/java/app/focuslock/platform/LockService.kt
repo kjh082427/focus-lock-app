@@ -9,7 +9,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.SystemClock
+import android.util.Log
 import app.focuslock.ui.LockActivity
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -19,9 +21,13 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** 활성 잠금 동안 상시 알림 + 30초마다 tick. 결과는 AppGraph.lockEngine.lastResult()에 남는다. */
+/** 활성 잠금 동안 상시 알림 + 30초마다 tick. 종료 결과는 엔진 onFinished → AppGraph.pendingResult로 전달된다. */
 class LockService : Service() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // 접근성 서비스와 같은 프로세스 — tick/Room 예외로 프로세스가 죽으면 잠금이 차단 없이 남는다.
+    private val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Default +
+            CoroutineExceptionHandler { _, e -> Log.e("LockService", "uncaught in service scope", e) },
+    )
     private var loop: Job? = null
     @Volatile private var latestStartId = 0
     private val wake = Channel<Unit>(Channel.CONFLATED)
@@ -44,7 +50,9 @@ class LockService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         latestStartId = startId
-        startForeground(NOTIF_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        // 포그라운드 실패(시작 제한 등)여도 tick 루프는 돈다 — 종료 알람·정산은 포그라운드와 무관.
+        runCatching { startForeground(NOTIF_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) }
+            .onFailure { Log.e("LockService", "startForeground failed", it) }
         wake.trySend(Unit)
         if (loop?.isActive != true) loop = scope.launch {
             AppGraph.awaitRecovered()

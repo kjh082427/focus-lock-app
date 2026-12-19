@@ -16,13 +16,13 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 
-class FakeEnforcer : LockEnforcer {
+class FakeEnforcer(private val calls: MutableList<String> = mutableListOf()) : LockEnforcer {
     var started = 0; var ended = 0
     override fun onLockStarted() { started++ }
-    override fun onLockEnded() { ended++ }
+    override fun onLockEnded() { ended++; calls += "ended" }
 }
 
-class FakePolicy : NotificationPolicy {
+class FakePolicy(private val calls: MutableList<String> = mutableListOf()) : NotificationPolicy {
     var current = "ORIGINAL"
     val applied = mutableListOf<Boolean>()
     val restored = mutableListOf<String?>()
@@ -32,6 +32,7 @@ class FakePolicy : NotificationPolicy {
         return current.also { current = "LOCKED_$notifOn" }
     }
     override fun restore(prev: String?) {
+        calls += "restore"
         if (failNextRestore) { failNextRestore = false; throw IllegalStateException("crash") }
         restored += prev; prev?.let { current = it }
     }
@@ -51,8 +52,9 @@ class LockEngineTest {
     private lateinit var db: AppDatabase
     private lateinit var repo: Repository
     private lateinit var settings: SettingsService
-    private val enforcer = FakeEnforcer()
-    private val policy = FakePolicy()
+    private val calls = mutableListOf<String>()
+    private val enforcer = FakeEnforcer(calls)
+    private val policy = FakePolicy(calls)
     private val scheduler = FakeScheduler()
     private var now = LocalDateTime.of(2026, 12, 5, 10, 0).atZone(zone).toInstant().toEpochMilli()
     private var elapsed = 1_000_000L
@@ -192,6 +194,16 @@ class LockEngineTest {
         assertFalse(repo.lockState().active)
         assertNull(engine().recover())
         assertEquals(1, policy.restored.size)
+    }
+
+    @Test fun enforcementEndsBeforeRestoreEvenIfRestoreThrows() = runBlocking {
+        val e = engine()
+        e.start(LockMode.UNLIMITED, null, true)
+        policy.failNextRestore = true
+        assertTrue(runCatching { e.unlock("1234") }.isFailure)
+        assertEquals(1, enforcer.ended) // LockFlag 꺼짐 — 닫힌 잠금 화면에 갇히지 않는다
+        assertEquals(listOf("ended", "restore"), calls)
+        assertFalse(repo.lockState().active)
     }
 
     @Test fun recoverActiveReappliesKeepingPrevDnd() = runBlocking {

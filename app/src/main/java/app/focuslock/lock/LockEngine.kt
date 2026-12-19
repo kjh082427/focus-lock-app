@@ -125,8 +125,9 @@ class LockEngine(
     }
 
     private suspend fun cleanUp(prevDnd: String?) {
-        policy.restore(prevDnd)
+        // 차단부터 푼다: restore가 던져도 사용자가 닫힌 잠금 화면에 갇히지 않는다(prevDnd는 행에 남아 recover가 복원).
         enforcer.onLockEnded()
+        policy.restore(prevDnd)
         scheduler.cancelEnd()
         repo.saveLockState(LockState())
     }

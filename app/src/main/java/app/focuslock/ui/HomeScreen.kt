@@ -64,9 +64,12 @@ fun HomeScreen(ready: Boolean, setupOk: Boolean, refresh: Int) {
         }
         Button(enabled = ready && setupOk && timedOk, onClick = {
             scope.launch {
-                val r = AppGraph.startLock(mode, if (mode == LockMode.TIMED) durMs else null, notif)
-                msg = r.exceptionOrNull()?.message
-                if (r.isSuccess) ctx.startActivity(android.content.Intent(ctx, LockActivity::class.java))
+                // 예외가 rememberCoroutineScope 밖으로 나가면 프로세스(접근성 서비스 포함)가 죽는다.
+                runCatching {
+                    val r = AppGraph.startLock(mode, if (mode == LockMode.TIMED) durMs else null, notif)
+                    msg = r.exceptionOrNull()?.message
+                    if (r.isSuccess) ctx.startActivity(android.content.Intent(ctx, LockActivity::class.java))
+                }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; msg = "처리 중 오류가 발생했습니다" }
             }
         }) { Text("잠금 시작") }
         when {

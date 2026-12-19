@@ -12,7 +12,8 @@ class EndAlarmReceiver : BroadcastReceiver() {
         AppGraph.scope.launch {
             try {
                 AppGraph.awaitRecovered()
-                if (!AppGraph.lockEngine.tick()) AppGraph.pokeService()
+                // 아직 활성(알람이 일찍·부정확하게 울림)이면 recover가 알람을 다시 걸고 서비스를 띄운다.
+                if (AppGraph.lockEngine.tick()) AppGraph.recover() else AppGraph.pokeService()
             } finally { pending.finish() }
         }
     }
