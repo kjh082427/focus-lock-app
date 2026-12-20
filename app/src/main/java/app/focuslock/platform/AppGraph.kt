@@ -6,6 +6,7 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import androidx.room.Room
+import app.focuslock.character.CharacterService
 import app.focuslock.data.AppDatabase
 import app.focuslock.data.MIGRATION_1_2
 import app.focuslock.data.LockMode
@@ -33,6 +34,7 @@ object AppGraph {
     private lateinit var app: Context
     lateinit var repository: Repository; private set
     lateinit var settings: SettingsService; private set
+    lateinit var character: CharacterService; private set
     lateinit var policy: DndNotificationPolicy; private set
     lateinit var lockEngine: LockEngine; private set
 
@@ -50,6 +52,7 @@ object AppGraph {
             .addMigrations(MIGRATION_1_2).build()
         repository = Repository(db)
         settings = SettingsService(repository) { LocalDate.now(ZoneId.systemDefault()) }
+        character = CharacterService(repository, { LocalDate.now(ZoneId.systemDefault()).toString() }, System::currentTimeMillis)
         policy = DndNotificationPolicy(app)
         lockEngine = LockEngine(
             repository, settings, SessionFinisher(repository, ZoneId.systemDefault()),
