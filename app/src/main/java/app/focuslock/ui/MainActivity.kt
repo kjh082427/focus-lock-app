@@ -44,11 +44,10 @@ class MainActivity : ComponentActivity() {
                     !status.ok || pinSet != true -> OnboardingScreen(status, pinSet == true) { pinSet = true }
                     else -> {
                         val ch by AppGraph.character.state().collectAsState(null)
-                        var picked by remember { mutableStateOf(false) }
                         val c = ch
                         when {
                             c == null -> {}
-                            !picked && (c.cls == null || c.gender == null) -> ClassPickScreen { picked = true }
+                            c.cls == null || c.gender == null -> ClassPickScreen {}
                             else -> Tabs(recovered, resumes)
                         }
                     }

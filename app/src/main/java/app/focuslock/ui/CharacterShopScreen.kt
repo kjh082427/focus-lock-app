@@ -76,7 +76,7 @@ fun CharacterShopScreen() {
             onDismissRequest = { confirm = null },
             text = { Text("${item.name}, ${item.price}캐시에 살래?") },
             confirmButton = {
-                TextButton(enabled = s.balance >= item.price, onClick = { confirm = null; run { AppGraph.character.buy(item.id) } }) { Text("사기") }
+                TextButton(enabled = s.balance >= item.price && !lockActive, onClick = { confirm = null; run { AppGraph.character.buy(item.id) } }) { Text("사기") }
             },
             dismissButton = { TextButton({ confirm = null }) { Text("취소") } },
         )

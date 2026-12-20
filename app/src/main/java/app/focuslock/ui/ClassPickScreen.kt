@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 fun ClassPickScreen(onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     var gender by remember { mutableStateOf(Gender.MALE) }
+    var err by remember { mutableStateOf<String?>(null) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -28,9 +29,10 @@ fun ClassPickScreen(onDone: () -> Unit) {
                 if (g == gender) Button({ gender = g }) { Text(g.label) } else OutlinedButton({ gender = g }) { Text(g.label) }
             }
         }
+        err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         GameClass.values().forEach { cls ->
             Column(
-                Modifier.clickable { scope.launch { AppGraph.character.chooseClass(cls, gender); onDone() } },
+                Modifier.clickable { scope.launch { AppGraph.character.chooseClass(cls, gender).onSuccess { err = null; onDone() }.onFailure { err = it.message ?: "안 됐어" } } },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Sprite(SpriteLayers.character(cls, gender, basicOutfit(cls), Pose.IDLE))
