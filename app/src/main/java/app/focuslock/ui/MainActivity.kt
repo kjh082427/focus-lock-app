@@ -42,7 +42,16 @@ class MainActivity : ComponentActivity() {
                     pinSet == null -> {}
                     pending != null -> ResultScreen(pending!!) { AppGraph.consumeResult() }
                     !status.ok || pinSet != true -> OnboardingScreen(status, pinSet == true) { pinSet = true }
-                    else -> Tabs(recovered, resumes)
+                    else -> {
+                        val ch by AppGraph.character.state().collectAsState(null)
+                        var picked by remember { mutableStateOf(false) }
+                        val c = ch
+                        when {
+                            c == null -> {}
+                            !picked && (c.cls == null || c.gender == null) -> ClassPickScreen { picked = true }
+                            else -> Tabs(recovered, resumes)
+                        }
+                    }
                 }
             }
         }
@@ -67,7 +76,7 @@ private fun Tabs(ready: Boolean, refresh: Int) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Scaffold(bottomBar = {
         NavigationBar {
-            listOf("홈", "캘린더", "설정").forEachIndexed { i, t ->
+            listOf("홈", "캘린더", "캐릭터·상점", "설정").forEachIndexed { i, t ->
                 NavigationBarItem(tab == i, { tab = i }, icon = {}, label = { Text(t) }, alwaysShowLabel = true)
             }
         }
@@ -76,6 +85,7 @@ private fun Tabs(ready: Boolean, refresh: Int) {
             when (tab) {
                 0 -> HomeScreen(ready, true, refresh)
                 1 -> CalendarScreen()
+                2 -> CharacterShopScreen()
                 else -> SettingsScreen()
             }
         }

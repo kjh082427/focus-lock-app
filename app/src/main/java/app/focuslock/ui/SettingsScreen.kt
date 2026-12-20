@@ -21,6 +21,8 @@ fun SettingsScreen() {
     var msg by remember { mutableStateOf<String?>(null) }
     val locked by AppGraph.repository.lockStateFlow().collectAsState(null)
     val lockActive = locked?.active == true
+    var showCredits by remember { mutableStateOf(false) }
+    if (showCredits) { CreditsScreen { showCredits = false }; return }
     val changedToday = s?.goalChangedDate == LocalDate.now().toString()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (lockActive) Text("잠금 중에는 이 화면을 쓸 수 없습니다.", style = MaterialTheme.typography.titleMedium)
@@ -42,5 +44,7 @@ fun SettingsScreen() {
             }
         }) { Text("목표 변경") }
         msg?.let { Text(it) }
+        HorizontalDivider()
+        TextButton({ showCredits = true }) { Text("그림 출처 보기") }
     }
 }

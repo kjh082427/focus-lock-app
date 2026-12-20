@@ -103,6 +103,7 @@ class LockActivity : ComponentActivity() {
             } else Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)) {
                 val s = ms / 1000
                 Text("%02d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60), style = MaterialTheme.typography.displayLarge)
+                BattleScene()
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button({ dial() }) { Text("전화") }
                     Button({ sms() }) { Text("문자") }
