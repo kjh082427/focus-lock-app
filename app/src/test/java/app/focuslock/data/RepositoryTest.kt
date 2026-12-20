@@ -67,9 +67,11 @@ class RepositoryTest {
 
     @Test fun characterTablesRoundTrip() = runBlocking {
         assertNull(repo.characterProfile())
-        repo.saveCharacterProfile(CharacterProfile(selectedClass = "mage"))
+        repo.saveCharacterProfile(CharacterProfile(selectedClass = "mage", gender = "female"))
         assertEquals("mage", repo.characterProfile()?.selectedClass)
+        assertEquals("female", repo.characterProfile()?.gender)
         assertEquals("mage", repo.characterProfileFlow().first()?.selectedClass)
+        assertEquals("female", repo.characterProfileFlow().first()?.gender)
 
         repo.putEquipped(Equipped("mage", "head", "mage_head_a"))
         repo.putEquipped(Equipped("mage", "head", "mage_head_b"))

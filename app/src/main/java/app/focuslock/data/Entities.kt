@@ -61,11 +61,12 @@ data class CashLedger(
     val reason: String,
 )
 
-/** 단일 행(id = 1). selectedClass: warrior / rogue / mage, 아직 안 골랐으면 null. */
+/** 단일 행(id = 1). selectedClass: warrior / rogue / mage, gender: male / female, 아직 안 골랐으면 null. */
 @Entity
 data class CharacterProfile(
     @PrimaryKey val id: Int = 1,
     val selectedClass: String? = null,
+    val gender: String? = null,
 )
 
 /** 산 아이템. cls = 직업(class는 예약어). */
