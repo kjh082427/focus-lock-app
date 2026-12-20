@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 fun CharacterShopScreen() {
     val scope = rememberCoroutineScope()
-    val st by AppGraph.character.state().collectAsState(null)
+    val st by remember { AppGraph.character.state() }.collectAsState(null)
     val locked by AppGraph.repository.lockStateFlow().collectAsState(null)
     val lockActive = locked?.active == true
     var slot by remember { mutableStateOf(Slot.HEAD) }

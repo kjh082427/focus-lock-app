@@ -43,4 +43,4 @@ fun ClassPickScreen(onDone: () -> Unit) {
 }
 
 fun basicOutfit(cls: GameClass): Map<Slot, String> =
-    mapOf(Slot.BODY to "${cls.id}_body_basic", Slot.FEET to "${cls.id}_feet_basic")
+    listOf(Slot.BODY, Slot.FEET).mapNotNull { s -> ItemCatalog.basic(cls, s)?.let { s to it.id } }.toMap()

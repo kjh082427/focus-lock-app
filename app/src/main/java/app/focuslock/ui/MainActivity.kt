@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
                     pending != null -> ResultScreen(pending!!) { AppGraph.consumeResult() }
                     !status.ok || pinSet != true -> OnboardingScreen(status, pinSet == true) { pinSet = true }
                     else -> {
-                        val ch by AppGraph.character.state().collectAsState(null)
+                        val ch by remember { AppGraph.character.state() }.collectAsState(null)
                         val c = ch
                         when {
                             c == null -> {}

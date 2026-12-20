@@ -18,7 +18,7 @@ import app.focuslock.platform.AppGraph
 /** 화면이 그려지는 동안만 진행한다(프레임 기반). 터치 없음. */
 @Composable
 fun BattleScene() {
-    val st by AppGraph.character.state().collectAsState(null)
+    val st by remember { AppGraph.character.state() }.collectAsState(null)
     val cls = st?.cls ?: return
     val gender = st?.gender ?: return
     val equipped = st?.equipped ?: emptyMap()
