@@ -168,25 +168,25 @@
      ]
     },
     {
-     "def": "hair_spiked",
+     "def": "hair_buzzcut",
      "colors": {
       "hair": "redhead"
      },
-     "title": "Spiked",
+     "title": "Buzzcut",
      "layers": {
       "male": {
        "slash": [
         {
          "z": 120,
          "frame": 64,
-         "file": "hair/spiked/adult/slash.png"
+         "file": "hair/buzzcut/adult/slash.png"
         }
        ],
        "walk": [
         {
          "z": 120,
          "frame": 64,
-         "file": "hair/spiked/adult/walk.png"
+         "file": "hair/buzzcut/adult/walk.png"
         }
        ]
       }
@@ -219,10 +219,10 @@
      ],
      "credits": [
       {
-       "authors": "kcilds/Rocetti/Eredah",
-       "licenses": "CC-BY 4.0",
-       "urls": "https://opengameart.org/content/eredah-rpg-character-base-48x64-ongoing,https://opengameart.org/content/lpc-hair",
-       "dir": "hair/spiked/adult/"
+       "authors": "ElizaWy",
+       "licenses": "OGA-BY 3.0",
+       "urls": "https://opengameart.org/content/lpc-hair",
+       "dir": "hair/buzzcut/adult/"
       }
      ]
     },
