@@ -44,14 +44,15 @@
 
 **소스**: 공개 무료 소스만 쓴다. V2 그림은 전부 무료 소스로 만든다.
 
-| 용도 | 소스 후보 | 라이선스 (검색 요약, 직접 확인 필요) |
+| 용도 | 확정 소스 (Task 7) | 라이선스 |
 |---|---|---|
-| 캐릭터 몸, 머리, 장비 | [Universal LPC Spritesheet Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator) | CC-BY-SA 3.0 / GPL 3.0 계열. 그림마다 작가·출처 표기 필요, 수정본은 같은 조건으로 공개 |
-| 몬스터 3종 | Kenney의 [Tiny Dungeon](https://kenney-assets.itch.io/tiny-dungeon), [Monster Builder Pack](https://kenney-assets.itch.io/monster-builder-pack) 또는 OpenGameArt의 CC0·CC-BY 몬스터 팩 | Kenney는 CC0([안내](https://kenney.nl/support)). 몬스터 3종을 이 팩들에서 고를 수 있는지, 크기·화풍이 LPC와 어울리는지는 **아직 확인 못함** |
-| 전투 장면 배경 | 위와 같은 무료 소스에서 1장 | 미정 (§12) |
+| 캐릭터 몸, 머리, 장비 | [Universal LPC Spritesheet Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator)의 부품. 쓴 부품·색은 `tools/lpc_recipe.json`, 원본은 `art/source/` | 부품마다 `art/CREDITS.md`. 고를 수 있으면 CC-BY-SA 3.0, 일부 부품은 CC-BY·OGA-BY·CC0 |
+| 몬스터 3종 | 같은 LPC의 skeleton, zombie, orc(남자 몸을 초록으로 + orc 머리) | 위와 같음 |
+| 전투 장면 배경 | 자체 제작 `bg_field`(`tools/make_bg.py`가 그림) | 해당 없음 |
 
+- 캐릭터는 직업 3 × 성별 2 = 6종(사용자 결정). 그림은 모두 367장: 기본 24, 기본 복장 48, 아이템 288, 몬스터 6, 배경 1.
 - LPC는 머리·몸·무기를 부품으로 겹치는 구조라 설계 문서 §9.1의 "직업 기본 그림 위에 같은 크기·기준점의 투명 PNG를 겹친다"와 맞다.
-- LPC에 베기·찌르기·주문 동작이 있다고 알고 있으나, 3장짜리 정지 그림으로 뽑을 만한지(어느 칸을 쓸지)는 소스를 열어 보고 정한다. **구현 전에 확인할 항목**이다(§9).
+- 쓴 칸(확정): 캐릭터는 오른쪽을 보는 줄, 대기 = 걷기 0칸, 전사 = 베기 1·3·5칸, 도적·법사 = 찌르기 2·4·6칸(법사가 찌르기인 이유는 Ruling R7: LPC 지팡이 대부분이 주문 동작을 지원하지 않음). 몬스터는 왼쪽을 보는 줄의 걷기 0칸, 쓰러짐 = hurt 마지막 칸.
 - LPC는 CC-BY-SA라서 이 앱을 나중에 남에게 배포할 때 의무가 따른다. 지금은 사용자 폰에 직접 설치하는 용도(V1 설계 §3)라 부담이 작다. 배포 계획이 생기면 다시 본다.
 
 ## 4. 직업 3개의 외형 콘셉트
@@ -163,9 +164,10 @@
 
 ### 9.2 파일 규격
 
-- 64×64 픽셀 원본, **배경 투명 PNG**. 직업 그림과 아이템 그림은 같은 크기·같은 기준점(그래서 겹치면 정확히 맞는다).
+- **128×128** 픽셀 원본, **배경 투명 PNG**(사용자 결정: LPC의 무기 공격 그림이 64칸보다 커서 키움. LPC 64칸 프레임은 가운데 (32,32)에 둔다). 직업 그림, 아이템 그림, 몬스터는 같은 크기·같은 기준점(그래서 겹치면 정확히 맞는다).
 - 앱에서 **정수배(예: 4배)** 로 확대하고, 보간 없이(가장 가까운 점 방식) 그려 픽셀이 번지지 않게 한다.
-- 몬스터와 배경은 크기가 다를 수 있다. 소스를 확정한 뒤 크기를 정하고 이 문서를 갱신한다.
+- 배경 `bg_field`는 **256×128** 불투명 PNG. 풀밭 윗선이 y=88이라 캐릭터 발(y≈94)이 그 위에 선다.
+- 내보내기 `tools/compose_lpc.py`, 검사 `tools/check_sprites.py`(367장의 이름·크기·RGBA·투명 픽셀, 기대 밖 파일).
 
 ### 9.3 파일 이름 (선택: 영문 소문자 밑줄)
 
