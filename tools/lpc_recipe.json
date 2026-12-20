@@ -403,6 +403,12 @@
        "licenses": "CC-BY-SA 3.0,GPL 3.0",
        "urls": "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-expanded-hair",
        "dir": "hair/ponytail/adult/fg/"
+      },
+      {
+       "authors": "JaidynReiman,Manuel Riecke (MrBeast)",
+       "licenses": "CC-BY-SA 3.0,GPL 3.0",
+       "urls": "https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles,https://opengameart.org/content/lpc-expanded-hair",
+       "dir": "hair/ponytail/adult/bg/"
       }
      ]
     },
@@ -1310,6 +1316,12 @@
       "licenses": "OGA-BY 3.0",
       "urls": "https://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
       "dir": "torso/clothes/shortsleeve/tshirt/male/"
+     },
+     {
+      "authors": "ElizaWy,JaidynReiman,Stephen Challener (Redshrike),Johannes Sjölund (wulax)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "https://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
+      "dir": "torso/clothes/shortsleeve/tshirt/female/"
      }
     ]
    },
@@ -1551,6 +1563,12 @@
       "licenses": "OGA-BY 3.0",
       "urls": "https://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
       "dir": "torso/clothes/shortsleeve/tshirt/male/"
+     },
+     {
+      "authors": "ElizaWy,JaidynReiman,Stephen Challener (Redshrike),Johannes Sjölund (wulax)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "https://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
+      "dir": "torso/clothes/shortsleeve/tshirt/female/"
      }
     ]
    },
@@ -1792,6 +1810,12 @@
       "licenses": "OGA-BY 3.0",
       "urls": "https://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
       "dir": "torso/clothes/shortsleeve/tshirt/male/"
+     },
+     {
+      "authors": "ElizaWy,JaidynReiman,Stephen Challener (Redshrike),Johannes Sjölund (wulax)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "https://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
+      "dir": "torso/clothes/shortsleeve/tshirt/female/"
      }
     ]
    },
@@ -2103,6 +2127,12 @@
       "licenses": "OGA-BY 3.0,CC-BY 3.0,CC-BY 4.0,GPL 2.0,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-helmets,https://opengameart.org/content/lpc-expanded-hats-facial-helmets",
       "dir": "hat/helmet/greathelm/male/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0,CC-BY 3.0,CC-BY 4.0,GPL 2.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-helmets,https://opengameart.org/content/lpc-expanded-hats-facial-helmets",
+      "dir": "hat/helmet/greathelm/female/"
      }
     ]
    }
@@ -2288,6 +2318,12 @@
       "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
       "dir": "torso/chainmail/male/"
+     },
+     {
+      "authors": "Johannes Sjölund (wulax),Napsio (Vitruvian Studio),JaidynReiman",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "dir": "torso/chainmail/female/"
      }
     ]
    },
@@ -2524,6 +2560,12 @@
       "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
       "dir": "legs/armour/plate/male/"
+     },
+     {
+      "authors": "bluecarrot16,JaidynReiman,Michael Whitlock (bigbeargames),Matthew Krohn (makrohn),Johannes Sjölund (wulax)",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "dir": "legs/armour/plate/thin/"
      }
     ]
    }
@@ -2594,6 +2636,24 @@
       "licenses": "OGA-BY 3.0",
       "urls": "https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword,https://opengameart.org/content/lpc-expanded-sit-run-jump-more",
       "dir": "weapon/sword/arming/attack_slash/bg/"
+     },
+     {
+      "authors": "ElizaWy; walk and down by JaidynReiman",
+      "licenses": "OGA-BY 3.0",
+      "urls": "https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword,https://opengameart.org/content/lpc-expanded-sit-run-jump-more",
+      "dir": "weapon/sword/arming/attack_slash/fg/"
+     },
+     {
+      "authors": "ElizaWy; walk and down by JaidynReiman",
+      "licenses": "OGA-BY 3.0",
+      "urls": "https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword,https://opengameart.org/content/lpc-expanded-sit-run-jump-more",
+      "dir": "weapon/sword/arming/universal/fg/"
+     },
+     {
+      "authors": "ElizaWy; walk and down by JaidynReiman",
+      "licenses": "OGA-BY 3.0",
+      "urls": "https://github.com/ElizaWy/LPC/tree/main/Characters/Props/Sword%2001%20-%20Arming%20Sword,https://opengameart.org/content/lpc-expanded-sit-run-jump-more",
+      "dir": "weapon/sword/arming/universal/bg/"
      }
     ]
    }
@@ -2664,6 +2724,24 @@
       "licenses": "OGA-BY 3.0",
       "urls": "https://opengameart.org/content/lpc-dcss-swords",
       "dir": "weapon/sword/scimitar/slash/"
+     },
+     {
+      "authors": "Pierre Vigier and DCSS artists (see https://github.com/crawl/tiles/blob/master/ARTISTS.md)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "https://opengameart.org/content/lpc-dcss-swords",
+      "dir": "weapon/sword/scimitar/slash/behind/"
+     },
+     {
+      "authors": "Pierre Vigier and DCSS artists (see https://github.com/crawl/tiles/blob/master/ARTISTS.md)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "https://opengameart.org/content/lpc-dcss-swords",
+      "dir": "weapon/sword/scimitar/walk/"
+     },
+     {
+      "authors": "Pierre Vigier and DCSS artists (see https://github.com/crawl/tiles/blob/master/ARTISTS.md)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "https://opengameart.org/content/lpc-dcss-swords",
+      "dir": "weapon/sword/scimitar/walk/behind/"
      }
     ]
    }
@@ -2734,6 +2812,24 @@
       "licenses": "OGA-BY 3.0",
       "urls": "https://opengameart.org/content/lpc-dcss-swords",
       "dir": "weapon/sword/longsword_alt/slash/"
+     },
+     {
+      "authors": "Pierre Vigier and DCSS artists (see https://github.com/crawl/tiles/blob/master/ARTISTS.md)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "https://opengameart.org/content/lpc-dcss-swords",
+      "dir": "weapon/sword/longsword_alt/slash/behind/"
+     },
+     {
+      "authors": "Pierre Vigier and DCSS artists (see https://github.com/crawl/tiles/blob/master/ARTISTS.md)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "https://opengameart.org/content/lpc-dcss-swords",
+      "dir": "weapon/sword/longsword_alt/walk/"
+     },
+     {
+      "authors": "Pierre Vigier and DCSS artists (see https://github.com/crawl/tiles/blob/master/ARTISTS.md)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "https://opengameart.org/content/lpc-dcss-swords",
+      "dir": "weapon/sword/longsword_alt/walk/behind/"
      }
     ]
    }
@@ -2811,6 +2907,12 @@
       "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 2.0,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-clothes-and-hair,https://opengameart.org/content/lpc-expanded-socks-shoes",
       "dir": "feet/boots/basic/male/"
+     },
+     {
+      "authors": "JaidynReiman,bluecarrot16,Nila122",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 2.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-clothes-and-hair,https://opengameart.org/content/lpc-expanded-socks-shoes",
+      "dir": "feet/boots/basic/thin/"
      }
     ]
    }
@@ -2888,6 +2990,12 @@
       "licenses": "OGA-BY 3.0+,CC-BY 3.0+,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-kimono-relm,https://opengameart.org/content/lpc-expanded-socks-shoes",
       "dir": "feet/boots/fold/male/"
+     },
+     {
+      "authors": "JaidynReiman",
+      "licenses": "OGA-BY 3.0+,CC-BY 3.0+,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-kimono-relm,https://opengameart.org/content/lpc-expanded-socks-shoes",
+      "dir": "feet/boots/fold/thin/"
      }
     ]
    }
@@ -2937,6 +3045,12 @@
       "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
       "dir": "feet/armour/plate/male/"
+     },
+     {
+      "authors": "Matthew Krohn (makrohn),Johannes Sjölund (wulax)",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "dir": "feet/armour/plate/thin/"
      }
     ]
    }
@@ -3218,6 +3332,12 @@
       "licenses": "OGA-BY 3.0",
       "urls": "http://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
       "dir": "torso/clothes/sleeveless/sleeveless2_vneck/male/"
+     },
+     {
+      "authors": "ElizaWy,JaidynReiman,Stephen Challener (Redshrike),Johannes Sjölund (wulax)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "http://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
+      "dir": "torso/clothes/sleeveless/sleeveless2_vneck/female/"
      }
     ]
    },
@@ -3376,6 +3496,12 @@
       "licenses": "OGA-BY 3.0",
       "urls": "http://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
       "dir": "torso/clothes/longsleeve/longsleeve2_cardigan/male/"
+     },
+     {
+      "authors": "ElizaWy,JaidynReiman,Stephen Challener (Redshrike),Johannes Sjölund (wulax)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "http://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
+      "dir": "torso/clothes/longsleeve/longsleeve2_cardigan/female/"
      }
     ]
    },
@@ -3635,6 +3761,12 @@
       "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more,https://opengameart.org/content/lpc-roman-armor",
       "dir": "cape/tattered/fg/"
+     },
+     {
+      "authors": "Nila122,JaidynReiman",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-curly-hair-elven-ears-white-cape-with-blue-trim-and-more,https://opengameart.org/content/lpc-roman-armor",
+      "dir": "cape/tattered/bg/"
      }
     ]
    },
@@ -3776,6 +3908,12 @@
       "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-extended-weapon-animations",
       "dir": "weapon/sword/dagger/"
+     },
+     {
+      "authors": "bluecarrot16,Johannes Sjölund (wulax),Matthew Krohn (makrohn)",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-extended-weapon-animations",
+      "dir": "weapon/sword/dagger/behind/"
      }
     ]
    }
@@ -3846,6 +3984,12 @@
       "licenses": "CC-BY-SA 3.0",
       "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-spear-and-shovel-reworked",
       "dir": "weapon/polearm/spear/foreground/"
+     },
+     {
+      "authors": "Pierre Vigier (pvigier),Johannes Sjölund (wulax),Inboxninja",
+      "licenses": "CC-BY-SA 3.0",
+      "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-spear-and-shovel-reworked",
+      "dir": "weapon/polearm/spear/background/"
      }
     ]
    }
@@ -3916,6 +4060,24 @@
       "licenses": "OGA-BY 3.0,CC-BY-SA 3.0",
       "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-extended-weapon-animations",
       "dir": "weapon/sword/longsword/attack_thrust/behind/"
+     },
+     {
+      "authors": "Johannes Sjölund (wulax),bluecarrot16",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0",
+      "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-extended-weapon-animations",
+      "dir": "weapon/sword/longsword/attack_thrust/"
+     },
+     {
+      "authors": "Johannes Sjölund (wulax),bluecarrot16",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0",
+      "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-extended-weapon-animations",
+      "dir": "weapon/sword/longsword/"
+     },
+     {
+      "authors": "Johannes Sjölund (wulax),bluecarrot16",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0",
+      "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites,https://opengameart.org/content/lpc-extended-weapon-animations",
+      "dir": "weapon/sword/longsword/universal_behind/"
      }
     ]
    }
@@ -3993,6 +4155,12 @@
       "licenses": "CC-BY-SA 3.0,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-2-characters,http://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-socks-shoes",
       "dir": "feet/shoes/ghillies/male/"
+     },
+     {
+      "authors": "bluecarrot16,JaidynReiman,Thane Brimhall (pennomi),laetissima,Matthew Krohn (makrohn)",
+      "licenses": "CC-BY-SA 3.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-2-characters,http://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-socks-shoes",
+      "dir": "feet/shoes/ghillies/thin/"
      }
     ]
    }
@@ -4070,6 +4238,12 @@
       "licenses": "OGA-BY 3.0+,CC-BY 3.0+,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-kimono-relm,https://opengameart.org/content/lpc-expanded-socks-shoes",
       "dir": "feet/boots/rimmed/male/"
+     },
+     {
+      "authors": "JaidynReiman",
+      "licenses": "OGA-BY 3.0+,CC-BY 3.0+,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-kimono-relm,https://opengameart.org/content/lpc-expanded-socks-shoes",
+      "dir": "feet/boots/rimmed/thin/"
      }
     ]
    }
@@ -4147,6 +4321,12 @@
       "licenses": "OGA-BY 3.0+,CC-BY 3.0+,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-kimono-relm,https://opengameart.org/content/lpc-expanded-socks-shoes",
       "dir": "feet/socks/tabi/male/"
+     },
+     {
+      "authors": "JaidynReiman,Stephen Challener (Redshrike),Johannes Sjölund (wulax)",
+      "licenses": "OGA-BY 3.0+,CC-BY 3.0+,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-kimono-relm,https://opengameart.org/content/lpc-expanded-socks-shoes",
+      "dir": "feet/socks/tabi/thin/"
      }
     ]
    }
@@ -4457,6 +4637,12 @@
       "licenses": "OGA-BY 3.0,GPL 2.0,GPL 3.0,CC-BY-SA 3.0",
       "urls": "https://opengameart.org/content/lpc-pirates,https://opengameart.org/content/more-lpc-clothes-and-hair,https://opengameart.org/content/lpc-expanded-pants",
       "dir": "legs/pantaloons/male/"
+     },
+     {
+      "authors": "Nila122,JaidynReiman,Johannes Sjölund (wulax),Stephen Challener (Redshrike)",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 2.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-pirates,https://opengameart.org/content/more-lpc-clothes-and-hair,https://opengameart.org/content/lpc-expanded-pants",
+      "dir": "legs/pantaloons/thin/"
      }
     ]
    }
@@ -4534,6 +4720,12 @@
       "licenses": "OGA-BY 3.0",
       "urls": "http://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
       "dir": "torso/clothes/longsleeve/longsleeve2_buttoned/male/"
+     },
+     {
+      "authors": "ElizaWy,JaidynReiman,Stephen Challener (Redshrike),Johannes Sjölund (wulax)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "http://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
+      "dir": "torso/clothes/longsleeve/longsleeve2_buttoned/female/"
      }
     ]
    },
@@ -4609,6 +4801,12 @@
       "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
       "dir": "legs/skirts/plain/male/"
+     },
+     {
+      "authors": "bluecarrot16,Pierre Vigier (pvigier),Johannes Sjölund (wulax),Ahmad3366,JaidynReiman",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "dir": "legs/skirts/plain/thin/"
      }
     ]
    }
@@ -4686,6 +4884,12 @@
       "licenses": "OGA-BY 3.0",
       "urls": "http://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
       "dir": "torso/clothes/longsleeve/longsleeve2_buttoned/male/"
+     },
+     {
+      "authors": "ElizaWy,JaidynReiman,Stephen Challener (Redshrike),Johannes Sjölund (wulax)",
+      "licenses": "OGA-BY 3.0",
+      "urls": "http://opengameart.org/content/lpc-revised-character-basics,https://github.com/ElizaWy/LPC/tree/main/Characters/Clothing,https://opengameart.org/content/lpc-expanded-sit-run-jump-more,https://opengameart.org/content/lpc-expanded-simple-shirts",
+      "dir": "torso/clothes/longsleeve/longsleeve2_buttoned/female/"
      }
     ]
    },
@@ -4761,6 +4965,12 @@
       "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
       "dir": "legs/skirts/plain/male/"
+     },
+     {
+      "authors": "bluecarrot16,Pierre Vigier (pvigier),Johannes Sjölund (wulax),Ahmad3366,JaidynReiman",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites",
+      "dir": "legs/skirts/plain/thin/"
      }
     ]
    },
@@ -4906,6 +5116,24 @@
       "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
       "urls": "https://opengameart.org/content/lpc-more-weapons",
       "dir": "weapon/magic/gnarled/thrust/foreground/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/gnarled/thrust/background/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/gnarled/universal/foreground/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/gnarled/universal/background/"
      }
     ]
    }
@@ -4976,6 +5204,24 @@
       "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
       "urls": "https://opengameart.org/content/lpc-more-weapons",
       "dir": "weapon/magic/loop/thrust/foreground/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/loop/thrust/background/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/loop/universal/foreground/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/loop/universal/background/"
      }
     ]
    },
@@ -5044,6 +5290,24 @@
       "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
       "urls": "https://opengameart.org/content/lpc-more-weapons",
       "dir": "weapon/magic/crystal/thrust/foreground/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/crystal/thrust/background/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/crystal/universal/foreground/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/crystal/universal/background/"
      }
     ]
    }
@@ -5114,6 +5378,24 @@
       "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
       "urls": "https://opengameart.org/content/lpc-more-weapons",
       "dir": "weapon/magic/diamond/thrust/foreground/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/diamond/thrust/background/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/diamond/universal/foreground/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/diamond/universal/background/"
      }
     ]
    },
@@ -5182,6 +5464,24 @@
       "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
       "urls": "https://opengameart.org/content/lpc-more-weapons",
       "dir": "weapon/magic/crystal/thrust/foreground/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/crystal/thrust/background/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/crystal/universal/foreground/"
+     },
+     {
+      "authors": "bluecarrot16",
+      "licenses": "OGA-BY 3.0+,GPL 3.0,CC-BY 4.0",
+      "urls": "https://opengameart.org/content/lpc-more-weapons",
+      "dir": "weapon/magic/crystal/universal/background/"
      }
     ]
    }
@@ -5259,6 +5559,12 @@
       "licenses": "CC-BY-SA 3.0,GPL 3.0",
       "urls": "https://opengameart.org/content/thin-mage-clothing-set,http://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-socks-shoes",
       "dir": "feet/slippers/male/"
+     },
+     {
+      "authors": "bluecarrot16,JaidynReiman,Joe White,Luke Mehl",
+      "licenses": "CC-BY-SA 3.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/thin-mage-clothing-set,http://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-socks-shoes",
+      "dir": "feet/slippers/thin/"
      }
     ]
    }
@@ -5336,6 +5642,12 @@
       "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 2.0,GPL 3.0",
       "urls": "https://opengameart.org/content/lpc-roman-armor,http://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-socks-shoes",
       "dir": "feet/sandals/male/"
+     },
+     {
+      "authors": "Nila122,JaidynReiman,Matthew Krohn (makrohn),Johannes Sjölund (wulax)",
+      "licenses": "OGA-BY 3.0,CC-BY-SA 3.0,GPL 2.0,GPL 3.0",
+      "urls": "https://opengameart.org/content/lpc-roman-armor,http://opengameart.org/content/lpc-clothing-updates,https://opengameart.org/content/lpc-expanded-socks-shoes",
+      "dir": "feet/sandals/thin/"
      }
     ]
    }

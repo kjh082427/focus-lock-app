@@ -76,6 +76,7 @@ def recolor_pairs(d, colors, root):
 
 
 def credit_rows(dirs, rows):
+    """One credit per (folder, authors, urls, licences) found in CREDITS.csv for each folder."""
     out = []
     for dr in dirs:
         hits = [r for r in rows if r["filename"].startswith(dr)]
@@ -84,14 +85,14 @@ def credit_rows(dirs, rows):
         for r in hits:
             c = {k: r[k].strip() for k in ("authors", "licenses", "urls")}
             c["dir"] = dr
-            if not any(o["authors"] == c["authors"] and o["urls"] == c["urls"] for o in out):
+            if c not in out:
                 out.append(c)
     return out
 
 
 REPO = "https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator"
 CHECKED = "2026-12-20"
-BG_ROW = ("bg_field.png", "focus-lock-app (자체 제작, tools/make_bg.py)", "들판 배경", "-", "자체 제작(외부 소스 없음)")
+BG_ROW = ("app/src/main/res/drawable-nodpi/bg_field.png", "focus-lock-app (자체 제작, tools/make_bg.py)", "들판 배경", "-", "자체 제작(외부 소스 없음)")
 
 
 def pick_license(licenses):
@@ -105,32 +106,50 @@ def pick_license(licenses):
     sys.exit(f"no usable licence in: {licenses}")
 
 
-def credit_table(recipe):
-    parts = [p for b in recipe["bases"].values() for ps in b.values() for p in ps]
-    parts += [p for ps in list(recipe["items"].values()) + list(recipe["monsters"].values()) for p in ps]
-    rows = {}
+def credit_table(parts):
+    """Rows (folders, authors, title, urls, licence): credits with the same title, authors, urls and
+    licences are merged and list every folder they cover."""
+    groups = {}
     for p in parts:
         for c in p["credits"]:
-            key = (c["dir"], c["authors"], c["urls"])
-            rows.setdefault(key, ("art/source/spritesheets/" + c["dir"], c["authors"].replace(",", ", "),
-                                  f"LPC: {p['title']}", c["urls"].replace(",", " "), pick_license(c["licenses"])))
-    return [rows[k] for k in sorted(rows)] + [BG_ROW]
+            key = (f"LPC: {p['title']}", c["authors"], c["urls"], c["licenses"])
+            dirs = groups.setdefault(key, [])
+            if c["dir"] not in dirs:
+                dirs.append(c["dir"])
+    rows = [(sorted(dirs), a.replace(",", ", "), t, u.replace(",", " "), pick_license(l))
+            for (t, a, u, l), dirs in groups.items()]
+    return sorted(rows) + [([BG_ROW[0]],) + BG_ROW[1:]]
 
 
-def write_credits(recipe, md_path, txt_path):
-    rows = credit_table(recipe)
+def uncovered(files, rows):
+    """Files (spritesheets-relative) that no credit row's folder covers."""
+    return sorted(f for f in files if not any(f.startswith(d) for r in rows for d in r[0]))
+
+
+def all_parts(recipe):
+    parts = [p for b in recipe["bases"].values() for ps in b.values() for p in ps]
+    return parts + [p for ps in list(recipe["items"].values()) + list(recipe["monsters"].values()) for p in ps]
+
+
+def write_credits(recipe, md_path, txt_path, used):
+    rows = credit_table(all_parts(recipe))
+    missing = uncovered(used, rows)
+    if missing:
+        sys.exit("files without a credit row: " + ", ".join(missing))
     head = ("그림 출처. 캐릭터·아이템·몬스터는 Universal LPC Spritesheet Character Generator(" + REPO + ")의 "
             "부품을 겹치고 색을 바꿔 만든 수정본이며, 같은 조건(아래 라이선스)으로 공개한다. "
-            f"작가·라이선스·URL은 그 저장소의 CREDITS.csv에서 옮겼다(확인 날짜 {CHECKED}).")
+            f"작가·라이선스·URL은 그 저장소의 CREDITS.csv에서 옮겼다(확인 날짜 {CHECKED}). "
+            "LPC 파일 칸의 폴더는 art/source/spritesheets/ 아래 경로다.")
     md = ["# 그림 출처 (CREDITS)", "", head, "",
           "| 파일 | 작가 | 제목 | URL | 라이선스 | 확인 날짜 |", "|---|---|---|---|---|---|"]
-    md += [f"| `{f}` | {a} | {t} | {u} | {l} | {CHECKED} |" for f, a, t, u, l in rows]
+    md += ["| " + "<br>".join(f"`{d}`" for d in ds) + f" | {a} | {t} | {u} | {l} | {CHECKED} |"
+           for ds, a, t, u, l in rows]
     md += ["", "## 참고", ""] + [f"- {n}" for n in recipe.get("notes", [])]
     with open(md_path, "w") as f:
         f.write("\n".join(md) + "\n")
     txt = [head, ""] + recipe.get("notes", []) + [""]
-    for f, a, t, u, l in rows:
-        txt += [f"{t} ({f.replace('art/source/spritesheets/', '')})", f"  작가: {a}", f"  라이선스: {l}", f"  URL: {u}", ""]
+    for ds, a, t, u, l in rows:
+        txt += [t, "  파일: " + ", ".join(ds), f"  작가: {a}", f"  라이선스: {l}", f"  URL: {u}", ""]
     with open(txt_path, "w") as f:
         f.write("\n".join(txt))
 
@@ -174,7 +193,7 @@ def main(recipe_path, root, files_txt, credits_md=None, credits_txt=None):
         json.dump(recipe, f, indent=1, ensure_ascii=False)
         f.write("\n")
     if credits_md:
-        write_credits(recipe, credits_md, credits_txt)
+        write_credits(recipe, credits_md, credits_txt, used)
     print("\n".join("spritesheets/" + u for u in sorted(used)))
 
 
@@ -192,6 +211,14 @@ if __name__ == "__main__":
         assert pick_license("OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0") == "CC-BY-SA 3.0"
         assert pick_license("OGA-BY 3.0+,GPL 3.0,CC-BY 4.0") == "CC-BY 4.0"
         assert pick_license("OGA-BY 3.0") == "OGA-BY 3.0"
+        rows = [{"filename": "h/a/walk.png", "authors": "x", "licenses": "CC0", "urls": "u"},
+                {"filename": "h/b/walk.png", "authors": "x", "licenses": "CC0", "urls": "u"},
+                {"filename": "h/c/walk.png", "authors": "x", "licenses": "CC-BY 3.0", "urls": "u"}]
+        parts = [{"title": "T", "credits": credit_rows(["h/a/", "h/b/", "h/c/"], rows)}]
+        t = credit_table(parts)
+        assert [r[0] for r in t[:2]] == [["h/a/", "h/b/"], ["h/c/"]], t  # licences differ -> not merged
+        assert uncovered({"h/b/walk.png", "h/c/walk.png"}, t) == []
+        assert uncovered({"h/d/walk.png"}, t) == ["h/d/walk.png"]
         print("selftest ok")
     else:
         main(*sys.argv[1:])
