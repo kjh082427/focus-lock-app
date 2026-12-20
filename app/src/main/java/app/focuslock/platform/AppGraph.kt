@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.util.Log
 import androidx.room.Room
 import app.focuslock.data.AppDatabase
+import app.focuslock.data.MIGRATION_1_2
 import app.focuslock.data.LockMode
 import app.focuslock.data.Repository
 import app.focuslock.lock.FinishResult
@@ -45,7 +46,8 @@ object AppGraph {
 
     fun init(context: Context) {
         app = context.applicationContext
-        val db = Room.databaseBuilder(app, AppDatabase::class.java, "focuslock.db").build()
+        val db = Room.databaseBuilder(app, AppDatabase::class.java, "focuslock.db")
+            .addMigrations(MIGRATION_1_2).build()
         repository = Repository(db)
         settings = SettingsService(repository) { LocalDate.now(ZoneId.systemDefault()) }
         policy = DndNotificationPolicy(app)

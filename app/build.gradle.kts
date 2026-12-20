@@ -31,6 +31,8 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
     testOptions { unitTests.isIncludeAndroidResources = true }
+    // Robolectric 마이그레이션 테스트가 스키마 JSON을 읽도록. 단위 테스트는 test가 아니라 debug assets를 쓴다(release APK에는 안 들어감).
+    sourceSets { getByName("debug").assets.srcDir("$projectDir/schemas") }
 }
 
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }

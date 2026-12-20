@@ -24,5 +24,21 @@ class Repository(private val db: AppDatabase) {
     fun cashBalanceFlow(): Flow<Long> = db.ledger().balanceFlow()
     suspend fun addLedger(e: CashLedger) = db.ledger().add(e)
 
+    suspend fun ledgerCount(reason: String): Int = db.ledger().countReason(reason)
+
+    suspend fun characterProfile(): CharacterProfile? = db.character().get()
+    fun characterProfileFlow(): Flow<CharacterProfile?> = db.character().flow()
+    suspend fun saveCharacterProfile(p: CharacterProfile) = db.character().put(p)
+
+    suspend fun ownedItems(cls: String): List<String> = db.purchases().owned(cls)
+    fun ownedItemsFlow(cls: String): Flow<List<String>> = db.purchases().ownedFlow(cls)
+    suspend fun hasItem(id: String): Boolean = db.purchases().has(id)
+    suspend fun addPurchase(p: Purchase) = db.purchases().add(p)
+
+    suspend fun equipped(cls: String): List<Equipped> = db.equipped().forClass(cls)
+    fun equippedFlow(cls: String): Flow<List<Equipped>> = db.equipped().forClassFlow(cls)
+    suspend fun putEquipped(e: Equipped) = db.equipped().put(e)
+    suspend fun removeEquipped(cls: String, slot: String) = db.equipped().remove(cls, slot)
+
     suspend fun <T> inTransaction(block: suspend () -> T): T = db.withTransaction(block)
 }

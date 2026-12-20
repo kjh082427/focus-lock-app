@@ -64,4 +64,26 @@ class RepositoryTest {
         }
         assertEquals(5L, r)
     }
+
+    @Test fun characterTablesRoundTrip() = runBlocking {
+        assertNull(repo.characterProfile())
+        repo.saveCharacterProfile(CharacterProfile(selectedClass = "mage"))
+        assertEquals("mage", repo.characterProfile()?.selectedClass)
+        assertEquals("mage", repo.characterProfileFlow().first()?.selectedClass)
+
+        repo.putEquipped(Equipped("mage", "head", "mage_head_a"))
+        repo.putEquipped(Equipped("mage", "head", "mage_head_b"))
+        assertEquals(listOf(Equipped("mage", "head", "mage_head_b")), repo.equipped("mage"))
+        repo.removeEquipped("mage", "head")
+        assertTrue(repo.equipped("mage").isEmpty())
+
+        repo.addPurchase(Purchase("mage_head_a", "mage", 1L))
+        assertTrue(repo.hasItem("mage_head_a"))
+        assertEquals(listOf("mage_head_a"), repo.ownedItems("mage"))
+        assertEquals(listOf("mage_head_a"), repo.ownedItemsFlow("mage").first())
+        assertTrue(runCatching { repo.addPurchase(Purchase("mage_head_a", "mage", 2L)) }.isFailure)
+
+        repo.addLedger(CashLedger(date = "2026-12-01", delta = 300, reason = "V2_BONUS"))
+        assertEquals(1, repo.ledgerCount("V2_BONUS"))
+    }
 }
