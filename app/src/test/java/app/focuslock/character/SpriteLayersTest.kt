@@ -27,12 +27,12 @@ class SpriteLayersTest {
     }
 
     @Test fun monsterName() {
-        assertEquals("monster_${SpriteLayers.MONSTER_NAMES[1]}_down", SpriteLayers.monster(1, MonsterPose.DOWN))
+        assertEquals("monster_${SpriteLayers.MONSTER_NAMES[1]}_down", SpriteLayers.monster(1L, MonsterPose.DOWN))
     }
 
     @Test fun monsterIndexWraps() {
-        assertEquals(SpriteLayers.monster(0, MonsterPose.IDLE), SpriteLayers.monster(3, MonsterPose.IDLE))
-        assertEquals(SpriteLayers.monster(2, MonsterPose.IDLE), SpriteLayers.monster(-1, MonsterPose.IDLE))
+        assertEquals(SpriteLayers.monster(0L, MonsterPose.IDLE), SpriteLayers.monster(3L, MonsterPose.IDLE))
+        assertEquals(SpriteLayers.monster(2L, MonsterPose.IDLE), SpriteLayers.monster(-1L, MonsterPose.IDLE))
     }
 
     @Test fun missingLayerIsSkipped() {

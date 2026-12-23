@@ -92,7 +92,12 @@ def credit_rows(dirs, rows):
 
 REPO = "https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator"
 CHECKED = "2026-12-20"
-BG_ROW = ("app/src/main/res/drawable-nodpi/bg_field.png", "focus-lock-app (자체 제작, tools/make_bg.py)", "들판 배경", "-", "자체 제작(외부 소스 없음)")
+# art that does not come from the LPC repository
+EXTRA_ROWS = [
+    ("bg_far.png, bg_ground.png", "focus-lock-app (자체 제작, tools/make_bg.py)", "흐르는 배경", "-", "자체 제작(외부 소스 없음)"),
+    ("art/source/effects/starsteel_spells/", "StarsteelGaming", "Spell Effects", "https://opengameart.org/content/spell-effects-by-starsteelgaming", "CC0"),
+    ("art/source/effects/cethiel_slash/", "Cethiel", "Weapon Slash - Effect", "https://opengameart.org/content/weapon-slash-effect", "CC0"),
+]
 
 
 def pick_license(licenses):
@@ -118,7 +123,7 @@ def credit_table(parts):
                 dirs.append(c["dir"])
     rows = [(sorted(dirs), a.replace(",", ", "), t, u.replace(",", " "), pick_license(l))
             for (t, a, u, l), dirs in groups.items()]
-    return sorted(rows) + [([BG_ROW[0]],) + BG_ROW[1:]]
+    return sorted(rows) + [([r[0]],) + r[1:] for r in EXTRA_ROWS]
 
 
 def uncovered(files, rows):

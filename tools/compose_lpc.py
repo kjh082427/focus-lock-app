@@ -95,6 +95,10 @@ def part_layers(sheets, parts, gender, anim, row, col, canvas):
     return out
 
 
+def supports(parts, gender, anim):
+    return all(anim in p["layers"][gender] for p in parts)
+
+
 def save(img, out_dir, name):
     if img.getchannel("A").getbbox() is None:
         sys.exit(f"{name} is empty")
@@ -115,6 +119,8 @@ def main(recipe_path, src, out_dir):
                 save(stack(base, canvas), out_dir, f"{cls}_{g}_base_{pose}")
                 n += 1
                 for item_id, parts in items.items():
+                    if not supports(parts, g, anim):  # staffs have no casting pose: casting is bare-handed
+                        continue
                     own = part_layers(sheets, parts, g, anim, crow, col, canvas)
                     own = [(z, erase_under(im, [b for bz, b in base if bz > z])) for z, im in own]
                     save(stack(own, canvas), out_dir, f"{item_id}_{g}_{pose}")

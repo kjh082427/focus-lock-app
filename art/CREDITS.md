@@ -77,7 +77,9 @@
 | `weapon/sword/longsword/`<br>`weapon/sword/longsword/attack_thrust/`<br>`weapon/sword/longsword/attack_thrust/behind/`<br>`weapon/sword/longsword/universal_behind/` | Johannes Sjölund (wulax), bluecarrot16 | LPC: Longsword | https://opengameart.org/content/lpc-medieval-fantasy-character-sprites https://opengameart.org/content/lpc-extended-weapon-animations | CC-BY-SA 3.0 | 2026-12-20 |
 | `weapon/sword/longsword_alt/slash/`<br>`weapon/sword/longsword_alt/slash/behind/`<br>`weapon/sword/longsword_alt/walk/`<br>`weapon/sword/longsword_alt/walk/behind/` | Pierre Vigier and DCSS artists (see https://github.com/crawl/tiles/blob/master/ARTISTS.md) | LPC: Longsword alt | https://opengameart.org/content/lpc-dcss-swords | OGA-BY 3.0 | 2026-12-20 |
 | `weapon/sword/scimitar/slash/`<br>`weapon/sword/scimitar/slash/behind/`<br>`weapon/sword/scimitar/walk/`<br>`weapon/sword/scimitar/walk/behind/` | Pierre Vigier and DCSS artists (see https://github.com/crawl/tiles/blob/master/ARTISTS.md) | LPC: Scimitar | https://opengameart.org/content/lpc-dcss-swords | OGA-BY 3.0 | 2026-12-20 |
-| `app/src/main/res/drawable-nodpi/bg_field.png` | focus-lock-app (자체 제작, tools/make_bg.py) | 들판 배경 | - | 자체 제작(외부 소스 없음) | 2026-12-20 |
+| `bg_far.png`, `bg_ground.png` | focus-lock-app (자체 제작, tools/make_bg.py) | 흐르는 배경 | - | 자체 제작(외부 소스 없음) | 2026-12-23 |
+| `art/source/effects/starsteel_spells/` | StarsteelGaming | Spell Effects | https://opengameart.org/content/spell-effects-by-starsteelgaming | CC0 | 2026-12-23 |
+| `art/source/effects/cethiel_slash/` | Cethiel | Weapon Slash - Effect | https://opengameart.org/content/weapon-slash-effect | CC0 | 2026-12-23 |
 
 ## 참고
 

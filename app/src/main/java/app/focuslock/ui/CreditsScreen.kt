@@ -16,8 +16,9 @@ fun CreditsScreen(onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val text = remember { context.resources.openRawResource(R.raw.credits).bufferedReader().use { it.readText() } }
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onBack) { Text("뒤로") }
+    Column(Modifier.fillMaxSize().systemBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TextButton(onBack) { Text("‹ 뒤로") }
+        Text("그림 출처", style = MaterialTheme.typography.headlineSmall)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { Text(text, style = MaterialTheme.typography.bodySmall) }
     }
 }

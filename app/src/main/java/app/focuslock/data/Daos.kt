@@ -29,6 +29,7 @@ interface SessionDao {
 interface DailyDao {
     @Query("SELECT * FROM DailyRecord WHERE date = :date") suspend fun get(date: String): DailyRecord?
     @Insert(onConflict = REPLACE) suspend fun put(r: DailyRecord)
+    @Query("SELECT MIN(date) FROM DailyRecord") suspend fun firstDate(): String?
     @Query("SELECT * FROM DailyRecord WHERE date BETWEEN :from AND :to ORDER BY date")
     fun between(from: String, to: String): Flow<List<DailyRecord>>
 }

@@ -2,6 +2,7 @@ package app.focuslock.platform
 
 import android.content.Context
 import android.content.Intent
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
@@ -60,7 +61,7 @@ object AppGraph {
             now = System::currentTimeMillis,
             elapsed = SystemClock::elapsedRealtime,
             bootCount = { Settings.Global.getInt(app.contentResolver, Settings.Global.BOOT_COUNT, 0) },
-            onFinished = { _pendingResult.value = it },
+            onFinished = { _pendingResult.value = it; wakeScreen() },
         )
     }
 
@@ -68,6 +69,17 @@ object AppGraph {
     /** 종료됐지만 아직 화면에 보여 주지 않은 결과. 보여 주는 쪽이 [consumeResult]로 비운다. */
     val pendingResult: StateFlow<FinishResult?> get() = _pendingResult
     fun consumeResult() { _pendingResult.value = null }
+    /** 개발자용 미리 보기. */
+    fun showResult(r: FinishResult) { _pendingResult.value = r }
+
+    /** 화면이 꺼진 채 잠금이 끝나면 소리·진동 없이 화면만 잠깐 켠다(결과 화면은 LockActivity가 보여 준다). */
+    @Suppress("DEPRECATION") // 화면을 켜는 플래그는 대체 API가 액티비티 전용이라 이것을 쓴다.
+    private fun wakeScreen() {
+        val pm = app.getSystemService(PowerManager::class.java)
+        if (!pm.isInteractive) runCatching {
+            pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "focuslock:end").acquire(5_000)
+        }.onFailure { Log.w("AppGraph", "screen wake blocked", it) }
+    }
 
     suspend fun awaitRecovered() = _recovered.await()
 

@@ -442,8 +442,18 @@ LPC: Scimitar
   라이선스: OGA-BY 3.0
   URL: https://opengameart.org/content/lpc-dcss-swords
 
-들판 배경
-  파일: app/src/main/res/drawable-nodpi/bg_field.png
+흐르는 배경
+  파일: bg_far.png, bg_ground.png
   작가: focus-lock-app (자체 제작, tools/make_bg.py)
   라이선스: 자체 제작(외부 소스 없음)
   URL: -
+
+Spell Effects (마법 이펙트)
+  작가: StarsteelGaming
+  라이선스: CC0
+  URL: https://opengameart.org/content/spell-effects-by-starsteelgaming
+
+Weapon Slash - Effect (베기·찌르기 이펙트)
+  작가: Cethiel
+  라이선스: CC0
+  URL: https://opengameart.org/content/weapon-slash-effect

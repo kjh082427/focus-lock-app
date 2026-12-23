@@ -30,6 +30,22 @@
    "atk3": [
     "slash",
     5
+   ],
+   "walk1": [
+    "walk",
+    1
+   ],
+   "walk2": [
+    "walk",
+    3
+   ],
+   "walk3": [
+    "walk",
+    5
+   ],
+   "walk4": [
+    "walk",
+    7
    ]
   },
   "rogue": {
@@ -48,6 +64,22 @@
    "atk3": [
     "thrust",
     6
+   ],
+   "walk1": [
+    "walk",
+    1
+   ],
+   "walk2": [
+    "walk",
+    3
+   ],
+   "walk3": [
+    "walk",
+    5
+   ],
+   "walk4": [
+    "walk",
+    7
    ]
   },
   "mage": {
@@ -66,6 +98,34 @@
    "atk3": [
     "thrust",
     6
+   ],
+   "walk1": [
+    "walk",
+    1
+   ],
+   "walk2": [
+    "walk",
+    3
+   ],
+   "walk3": [
+    "walk",
+    5
+   ],
+   "walk4": [
+    "walk",
+    7
+   ],
+   "cast1": [
+    "spellcast",
+    1
+   ],
+   "cast2": [
+    "spellcast",
+    3
+   ],
+   "cast3": [
+    "spellcast",
+    5
    ]
   }
  },
@@ -77,13 +137,22 @@
   "down": [
    "hurt",
    -1
-  ]
- },
- "background": {
-  "name": "bg_field",
-  "size": [
-   256,
-   128
+  ],
+  "walk1": [
+   "walk",
+   1
+  ],
+  "walk2": [
+   "walk",
+   3
+  ],
+  "walk3": [
+   "walk",
+   5
+  ],
+  "walk4": [
+   "walk",
+   7
   ]
  },
  "bases": {
@@ -863,6 +932,13 @@
          "frame": 64,
          "file": "body/bodies/male/walk.png"
         }
+       ],
+       "spellcast": [
+        {
+         "z": 10,
+         "frame": 64,
+         "file": "body/bodies/male/spellcast.png"
+        }
        ]
       }
      },
@@ -896,6 +972,13 @@
          "z": 100,
          "frame": 64,
          "file": "head/heads/human/male/walk.png"
+        }
+       ],
+       "spellcast": [
+        {
+         "z": 100,
+         "frame": 64,
+         "file": "head/heads/human/male/spellcast.png"
         }
        ]
       }
@@ -943,6 +1026,13 @@
          "z": 120,
          "frame": 64,
          "file": "hair/plain/adult/walk.png"
+        }
+       ],
+       "spellcast": [
+        {
+         "z": 120,
+         "frame": 64,
+         "file": "hair/plain/adult/spellcast.png"
         }
        ]
       }
@@ -1003,6 +1093,13 @@
          "frame": 64,
          "file": "shoulders/mantal/male/walk.png"
         }
+       ],
+       "spellcast": [
+        {
+         "z": 75,
+         "frame": 64,
+         "file": "shoulders/mantal/male/spellcast.png"
+        }
        ]
       }
      },
@@ -1061,6 +1158,13 @@
          "frame": 64,
          "file": "body/bodies/female/walk.png"
         }
+       ],
+       "spellcast": [
+        {
+         "z": 10,
+         "frame": 64,
+         "file": "body/bodies/female/spellcast.png"
+        }
        ]
       }
      },
@@ -1094,6 +1198,13 @@
          "z": 100,
          "frame": 64,
          "file": "head/heads/human/female/walk.png"
+        }
+       ],
+       "spellcast": [
+        {
+         "z": 100,
+         "frame": 64,
+         "file": "head/heads/human/female/spellcast.png"
         }
        ]
       }
@@ -1141,6 +1252,13 @@
          "z": 120,
          "frame": 64,
          "file": "hair/long/adult/walk.png"
+        }
+       ],
+       "spellcast": [
+        {
+         "z": 120,
+         "frame": 64,
+         "file": "hair/long/adult/spellcast.png"
         }
        ]
       }
@@ -1200,6 +1318,13 @@
          "z": 75,
          "frame": 64,
          "file": "shoulders/mantal/thin/walk.png"
+        }
+       ],
+       "spellcast": [
+        {
+         "z": 75,
+         "frame": 64,
+         "file": "shoulders/mantal/thin/spellcast.png"
         }
        ]
       }
@@ -1759,6 +1884,13 @@
         "frame": 64,
         "file": "torso/clothes/shortsleeve/tshirt/male/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 35,
+        "frame": 64,
+        "file": "torso/clothes/shortsleeve/tshirt/male/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -1774,6 +1906,13 @@
         "z": 35,
         "frame": 64,
         "file": "torso/clothes/shortsleeve/tshirt/female/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 35,
+        "frame": 64,
+        "file": "torso/clothes/shortsleeve/tshirt/female/spellcast.png"
        }
       ]
      }
@@ -1840,6 +1979,13 @@
         "frame": 64,
         "file": "legs/shorts/shorts/male/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 20,
+        "frame": 64,
+        "file": "legs/shorts/shorts/male/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -1855,6 +2001,13 @@
         "z": 20,
         "frame": 64,
         "file": "legs/shorts/shorts/thin/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 20,
+        "frame": 64,
+        "file": "legs/shorts/shorts/thin/spellcast.png"
        }
       ]
      }
@@ -1923,6 +2076,13 @@
         "frame": 64,
         "file": "feet/shoes/basic/male/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 15,
+        "frame": 64,
+        "file": "feet/shoes/basic/male/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -1938,6 +2098,13 @@
         "z": 15,
         "frame": 64,
         "file": "feet/shoes/basic/thin/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 15,
+        "frame": 64,
+        "file": "feet/shoes/basic/thin/spellcast.png"
        }
       ]
      }
@@ -4353,6 +4520,13 @@
         "frame": 64,
         "file": "hat/headband/thick/rune/adult/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 126,
+        "frame": 64,
+        "file": "hat/headband/thick/rune/adult/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -4368,6 +4542,13 @@
         "z": 126,
         "frame": 64,
         "file": "hat/headband/thick/rune/adult/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 126,
+        "frame": 64,
+        "file": "hat/headband/thick/rune/adult/spellcast.png"
        }
       ]
      }
@@ -4428,6 +4609,13 @@
         "frame": 64,
         "file": "hat/magic/wizard/base/adult/walk/base_black.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 130,
+        "frame": 64,
+        "file": "hat/magic/wizard/base/adult/spellcast/base_black.png"
+       }
       ]
      },
      "female": {
@@ -4443,6 +4631,13 @@
         "z": 130,
         "frame": 64,
         "file": "hat/magic/wizard/base/adult/walk/base_black.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 130,
+        "frame": 64,
+        "file": "hat/magic/wizard/base/adult/spellcast/base_black.png"
        }
       ]
      }
@@ -4478,6 +4673,13 @@
         "frame": 64,
         "file": "hat/magic/celestial/adult/walk/white.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 130,
+        "frame": 64,
+        "file": "hat/magic/celestial/adult/spellcast/white.png"
+       }
       ]
      },
      "female": {
@@ -4493,6 +4695,13 @@
         "z": 130,
         "frame": 64,
         "file": "hat/magic/celestial/adult/walk/white.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 130,
+        "frame": 64,
+        "file": "hat/magic/celestial/adult/spellcast/white.png"
        }
       ]
      }
@@ -4530,6 +4739,13 @@
         "frame": 64,
         "file": "torso/clothes/longsleeve/longsleeve/male/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 35,
+        "frame": 64,
+        "file": "torso/clothes/longsleeve/longsleeve/male/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -4545,6 +4761,13 @@
         "z": 35,
         "frame": 64,
         "file": "torso/clothes/longsleeve/longsleeve/female/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 35,
+        "frame": 64,
+        "file": "torso/clothes/longsleeve/longsleeve/female/spellcast.png"
        }
       ]
      }
@@ -4611,6 +4834,13 @@
         "frame": 64,
         "file": "legs/pantaloons/male/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 20,
+        "frame": 64,
+        "file": "legs/pantaloons/male/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -4626,6 +4856,13 @@
         "z": 20,
         "frame": 64,
         "file": "legs/pantaloons/thin/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 20,
+        "frame": 64,
+        "file": "legs/pantaloons/thin/spellcast.png"
        }
       ]
      }
@@ -4669,6 +4906,13 @@
         "frame": 64,
         "file": "torso/clothes/longsleeve/longsleeve2_buttoned/male/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 35,
+        "frame": 64,
+        "file": "torso/clothes/longsleeve/longsleeve2_buttoned/male/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -4684,6 +4928,13 @@
         "z": 35,
         "frame": 64,
         "file": "torso/clothes/longsleeve/longsleeve2_buttoned/female/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 35,
+        "frame": 64,
+        "file": "torso/clothes/longsleeve/longsleeve2_buttoned/female/spellcast.png"
        }
       ]
      }
@@ -4750,6 +5001,13 @@
         "frame": 64,
         "file": "legs/skirts/plain/male/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 20,
+        "frame": 64,
+        "file": "legs/skirts/plain/male/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -4765,6 +5023,13 @@
         "z": 20,
         "frame": 64,
         "file": "legs/skirts/plain/thin/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 20,
+        "frame": 64,
+        "file": "legs/skirts/plain/thin/spellcast.png"
        }
       ]
      }
@@ -4833,6 +5098,13 @@
         "frame": 64,
         "file": "torso/clothes/longsleeve/longsleeve2_buttoned/male/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 35,
+        "frame": 64,
+        "file": "torso/clothes/longsleeve/longsleeve2_buttoned/male/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -4848,6 +5120,13 @@
         "z": 35,
         "frame": 64,
         "file": "torso/clothes/longsleeve/longsleeve2_buttoned/female/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 35,
+        "frame": 64,
+        "file": "torso/clothes/longsleeve/longsleeve2_buttoned/female/spellcast.png"
        }
       ]
      }
@@ -4914,6 +5193,13 @@
         "frame": 64,
         "file": "legs/skirts/plain/male/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 20,
+        "frame": 64,
+        "file": "legs/skirts/plain/male/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -4929,6 +5215,13 @@
         "z": 20,
         "frame": 64,
         "file": "legs/skirts/plain/thin/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 20,
+        "frame": 64,
+        "file": "legs/skirts/plain/thin/spellcast.png"
        }
       ]
      }
@@ -4995,6 +5288,13 @@
         "frame": 64,
         "file": "cape/trim/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 90,
+        "frame": 64,
+        "file": "cape/trim/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -5010,6 +5310,13 @@
         "z": 90,
         "frame": 64,
         "file": "cape/trim/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 90,
+        "frame": 64,
+        "file": "cape/trim/spellcast.png"
        }
       ]
      }
@@ -5508,6 +5815,13 @@
         "frame": 64,
         "file": "feet/slippers/male/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 15,
+        "frame": 64,
+        "file": "feet/slippers/male/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -5523,6 +5837,13 @@
         "z": 15,
         "frame": 64,
         "file": "feet/slippers/thin/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 15,
+        "frame": 64,
+        "file": "feet/slippers/thin/spellcast.png"
        }
       ]
      }
@@ -5591,6 +5912,13 @@
         "frame": 64,
         "file": "feet/sandals/male/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 15,
+        "frame": 64,
+        "file": "feet/sandals/male/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -5606,6 +5934,13 @@
         "z": 15,
         "frame": 64,
         "file": "feet/sandals/thin/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 15,
+        "frame": 64,
+        "file": "feet/sandals/thin/spellcast.png"
        }
       ]
      }
@@ -5674,6 +6009,13 @@
         "frame": 64,
         "file": "feet/boots/revised/male/walk.png"
        }
+      ],
+      "spellcast": [
+       {
+        "z": 25,
+        "frame": 64,
+        "file": "feet/boots/revised/male/spellcast.png"
+       }
       ]
      },
      "female": {
@@ -5689,6 +6031,13 @@
         "z": 25,
         "frame": 64,
         "file": "feet/boots/revised/thin/walk.png"
+       }
+      ],
+      "spellcast": [
+       {
+        "z": 25,
+        "frame": 64,
+        "file": "feet/boots/revised/thin/spellcast.png"
        }
       ]
      }
@@ -6075,6 +6424,31 @@
      }
     ]
    }
+  ]
+ },
+ "backgrounds": {
+  "bg_far": [
+   256,
+   84
+  ],
+  "bg_ground": [
+   256,
+   28
+  ]
+ },
+ "effects": {
+  "size": [
+   48,
+   48
+  ],
+  "kinds": [
+   "slash",
+   "stab",
+   "fire",
+   "ice",
+   "bolt",
+   "orb",
+   "hit"
   ]
  }
 }

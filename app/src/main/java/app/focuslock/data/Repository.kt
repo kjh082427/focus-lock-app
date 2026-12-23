@@ -15,6 +15,7 @@ class Repository(private val db: AppDatabase) {
 
     suspend fun dailyRecord(date: String): DailyRecord? = db.daily().get(date)
     suspend fun saveDaily(r: DailyRecord) = db.daily().put(r)
+    suspend fun firstRecordDate(): String? = db.daily().firstDate()
     fun dailyRecordsInMonth(ym: YearMonth): Flow<List<DailyRecord>> =
         db.daily().between(ym.atDay(1).toString(), ym.atEndOfMonth().toString())
 

@@ -1,9 +1,10 @@
 package app.focuslock.character
 
-enum class GameClass(val id: String, val label: String) {
-    WARRIOR("warrior", "전사"),
-    ROGUE("rogue", "도적"),
-    MAGE("mage", "법사");
+/** [range]: 전투 연출의 공격 사거리(그림 픽셀). 보이는 모습만 다르고 결과는 같다. */
+enum class GameClass(val id: String, val label: String, val range: Int) {
+    WARRIOR("warrior", "전사", 36),
+    ROGUE("rogue", "도적", 64),
+    MAGE("mage", "법사", 140);
 
     companion object {
         fun of(id: String?): GameClass? = values().firstOrNull { it.id == id }
