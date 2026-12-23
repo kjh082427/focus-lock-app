@@ -4,12 +4,23 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import app.focuslock.BuildConfig
 import app.focuslock.platform.AppGraph
+import app.focuslock.platform.Updater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -32,17 +43,30 @@ class MainActivity : ComponentActivity() {
                 was = on
             }
         }
+        AppGraph.scope.launch { Updater.autoCheck() }
         setContent {
-            MaterialTheme {
+            SystemBars()
+            FocusTheme {
                 val status = remember(resumes) { readSetup(this) }
+                val missing = if (BuildConfig.DEV) null else status.missing
                 var pinSet by remember { mutableStateOf<Boolean?>(null) }
-                LaunchedEffect(resumes) { pinSet = AppGraph.settings.hasPin() }
+                LaunchedEffect(resumes) { AppGraph.awaitRecovered(); pinSet = AppGraph.settings.hasPin() }
+                var fixing by remember { mutableStateOf(false) }
                 val pending by AppGraph.pendingResult.collectAsState()
+                val ch by remember { AppGraph.character.state() }.collectAsState(null)
+                val ready = missing == null && pinSet == true
+                LaunchedEffect(ready) { if (ready) { UiPrefs.setupDone = true; fixing = false } }
+                val c = ch
                 when {
-                    pinSet == null -> {}
+                    pinSet == null || c == null -> {}
                     pending != null -> ResultScreen(pending!!) { AppGraph.consumeResult() }
-                    !status.ok || pinSet != true -> OnboardingScreen(status, pinSet == true) { pinSet = true }
-                    else -> Tabs(recovered, resumes)
+                    // 한 번 끝낸 뒤 권한이 빠진 경우는 홈의 경고로 알리고, 누르면 이 화면으로 온다.
+                    !ready && (fixing || !UiPrefs.setupDone) -> {
+                        if (fixing) BackHandler { fixing = false }
+                        OnboardingScreen(status, pinSet == true) { pinSet = true }
+                    }
+                    c.cls == null || c.gender == null -> ClassPickScreen()
+                    else -> Tabs(recovered, missing, resumes) { fixing = true }
                 }
             }
         }
@@ -62,21 +86,37 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private enum class Tab(val label: String, val icon: ImageVector) {
+    HOME("홈", Icons.Default.Home), CALENDAR("캘린더", Icons.Default.DateRange),
+    CHARACTER("캐릭터", Icons.Default.Person), SETTINGS("설정", Icons.Default.Settings),
+}
+
 @Composable
-private fun Tabs(ready: Boolean, refresh: Int) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+private fun Tabs(ready: Boolean, missing: String?, refresh: Int, onFixSetup: () -> Unit) {
+    var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+    var resetPin by remember { mutableStateOf(false) }
+    var credits by remember { mutableStateOf(false) }
+    if (resetPin) { PinSetup({ resetPin = false }) { resetPin = false }; return }
+    if (credits) { CreditsScreen { credits = false }; return }
+    if (tab != Tab.HOME) BackHandler { tab = Tab.HOME }
     Scaffold(bottomBar = {
-        NavigationBar {
-            listOf("홈", "캘린더", "설정").forEachIndexed { i, t ->
-                NavigationBarItem(tab == i, { tab = i }, icon = {}, label = { Text(t) }, alwaysShowLabel = true)
+        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+            Tab.values().forEach { t ->
+                NavigationBarItem(
+                    tab == t, { tab = t }, icon = { Icon(t.icon, null) }, label = { Text(t.label) },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = MaterialTheme.colorScheme.onPrimary, indicatorColor = MaterialTheme.colorScheme.primary,
+                    ),
+                )
             }
         }
-    }) { pad ->
-        androidx.compose.foundation.layout.Box(Modifier.padding(pad)) {
+    }, contentWindowInsets = WindowInsets(0)) { pad ->
+        Box(Modifier.padding(pad)) {
             when (tab) {
-                0 -> HomeScreen(ready, true, refresh)
-                1 -> CalendarScreen()
-                else -> SettingsScreen()
+                Tab.HOME -> HomeScreen(ready, missing, refresh, onFixSetup)
+                Tab.CALENDAR -> CalendarScreen()
+                Tab.CHARACTER -> CharacterShopScreen()
+                Tab.SETTINGS -> SettingsScreen({ resetPin = true }, { credits = true })
             }
         }
     }

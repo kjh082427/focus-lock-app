@@ -60,3 +60,27 @@ data class CashLedger(
     val delta: Long,
     val reason: String,
 )
+
+/** 단일 행(id = 1). selectedClass: warrior / rogue / mage, gender: male / female, 아직 안 골랐으면 null. */
+@Entity
+data class CharacterProfile(
+    @PrimaryKey val id: Int = 1,
+    val selectedClass: String? = null,
+    val gender: String? = null,
+)
+
+/** 산 아이템. cls = 직업(class는 예약어). */
+@Entity
+data class Purchase(
+    @PrimaryKey val itemId: String,
+    val cls: String,
+    val purchasedAt: Long,
+)
+
+/** 직업별 슬롯에 장착한 아이템. 비운 슬롯은 행이 없다. */
+@Entity(primaryKeys = ["cls", "slot"])
+data class Equipped(
+    val cls: String,
+    val slot: String,
+    val itemId: String,
+)

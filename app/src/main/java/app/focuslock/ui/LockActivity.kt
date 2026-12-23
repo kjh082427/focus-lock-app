@@ -8,16 +8,33 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import app.focuslock.data.DailyRecord
+import app.focuslock.data.LockMode
 import app.focuslock.data.LockState
+import app.focuslock.domain.addCapped
+import app.focuslock.domain.dateOf
 import app.focuslock.platform.AppGraph
 import app.focuslock.platform.SystemPackageSources
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 class LockActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,8 +43,15 @@ class LockActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {}
         })
-        setContent { MaterialTheme { LockScreen { finish() } } }
+        // 화면이 꺼진 채 끝났을 때 결과를 폰 잠금화면 위에 보여 준다. 멈춘 액티비티에서도 돌아야 해서 앱 스코프를 쓴다.
+        resultWatch = AppGraph.scope.launch {
+            AppGraph.pendingResult.collect { r -> withContext(Dispatchers.Main) { setShowWhenLocked(r != null) } }
+        }
+        setContent { SystemBars(); FocusTheme { LockScreen { finish() } } }
     }
+
+    private var resultWatch: Job? = null
+    override fun onDestroy() { resultWatch?.cancel(); super.onDestroy() }
 
     // 앱이 여러 개면 암시적 인텐트가 선택 창을 띄우고, 선택 창은 허용 패키지가 아니라 튕겨 나간다 —
     // 기본 앱을 직접 띄운다. QUERY_ALL_PACKAGES 없이 안 보이는 패키지면 MAIN/LAUNCHER+setPackage로
@@ -47,12 +71,10 @@ class LockActivity : ComponentActivity() {
 
     @Composable
     private fun LockScreen(onFinish: () -> Unit) {
-        val scope = rememberCoroutineScope()
         var state by remember { mutableStateOf<LockState?>(null) }
         var loaded by remember { mutableStateOf(false) }
         val pending by AppGraph.pendingResult.collectAsState()
         var showPad by remember { mutableStateOf(false) }
-        var error by remember { mutableStateOf<String?>(null) }
         var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
 
         var boot by remember { mutableIntStateOf(0) }
@@ -87,28 +109,62 @@ class LockActivity : ComponentActivity() {
             return
         }
         val ms = displayFocusedMs(st, now, boot)
-        Surface(Modifier.fillMaxSize()) {
-            if (showPad) {
-                Box(Modifier.fillMaxSize(), Alignment.Center) {
-                    PinPad("비밀번호 입력", error, onTyping = { error = null }, onCancel = { showPad = false; error = null }, onComplete = { pin ->
-                        scope.launch {
-                            // 예외가 새면 프로세스(접근성 서비스 포함)가 죽는다.
-                            runCatching { AppGraph.unlock(pin) }.fold(
-                                { r -> r.onFailure { error = it.message ?: "비밀번호가 틀렸습니다" } /* 성공 결과는 onFinished → pendingResult */ },
-                                { if (it is kotlinx.coroutines.CancellationException) throw it; error = "처리 중 오류가 발생했습니다" },
-                            )
-                        }
-                    })
-                }
-            } else Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically)) {
-                val s = ms / 1000
-                Text("%02d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60), style = MaterialTheme.typography.displayLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button({ dial() }) { Text("전화") }
-                    Button({ sms() }) { Text("문자") }
-                }
-                OutlinedButton({ showPad = true }) { Text("해제") }
+        // 이번 잠금은 끝날 때 시작한 날짜에 더해진다 — 미리 더해서 보여 준다.
+        val day by produceState<DailyRecord?>(null, st.startedAt) {
+            val date = dateOf(st.startedAt, ZoneId.systemDefault()).toString()
+            value = AppGraph.repository.dailyRecord(date) ?: DailyRecord(date, 0, AppGraph.repository.settings().dailyGoalMs)
+        }
+        if (showPad) {
+            PinPad("비밀번호 4자리", onCancel = { showPad = false }) { pin ->
+                // 예외가 새면 프로세스(접근성 서비스 포함)가 죽는다. 성공 결과는 onFinished → pendingResult로 온다.
+                try { if (AppGraph.unlock(pin).isSuccess) null else "틀렸어" }
+                catch (e: CancellationException) { throw e } catch (e: Exception) { "처리 중 오류가 발생했습니다" }
             }
+            return
+        }
+        val dim = MaterialTheme.colorScheme.onSurfaceVariant
+        Column(
+            Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.height(36.dp))
+            Text(formatStopwatch(ms), style = MaterialTheme.typography.displayLarge)
+            val end = st.endAt
+            Text(
+                if (st.mode == LockMode.TIMED && end != null)
+                    "시간 잠금 · 종료 " + Instant.ofEpochMilli(end).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"))
+                else "무제한 잠금",
+                color = dim, style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(Modifier.height(28.dp))
+            day?.let { d ->
+                val total = addCapped(d.totalMs, ms)
+                Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                        Text("오늘 누적 ${formatTotal(total)}", color = dim)
+                        Text("목표 ${formatClock(d.goalMs)}", color = dim)
+                    }
+                    GoalBar(total, d.goalMs)
+                }
+            }
+            Spacer(Modifier.height(28.dp))
+            BattleScene()
+            Spacer(Modifier.height(36.dp))
+            Row(Modifier.padding(horizontal = 24.dp), Arrangement.spacedBy(14.dp)) {
+                BigButton("전화", Icons.Default.Phone, Modifier.weight(1f)) { dial() }
+                BigButton("문자", Icons.Default.Email, Modifier.weight(1f)) { sms() }
+            }
+            Spacer(Modifier.height(20.dp))
+            TextButton({ showPad = true }) { Text("해제", color = dim) }
         }
     }
+
+    @Composable
+    private fun BigButton(text: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) =
+        Surface(onClick, modifier.height(76.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+            Row(Modifier.fillMaxSize(), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+                Icon(icon, null, tint = MaterialTheme.colorScheme.secondary)
+                Text(text, style = MaterialTheme.typography.titleMedium)
+            }
+        }
 }

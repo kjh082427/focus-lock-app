@@ -7,6 +7,10 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 class CalendarModelTest {
+    private val today = LocalDate.of(2026, 12, 10)
+    private val since = LocalDate.of(2026, 12, 3)
+    private fun calendarCells(ym: YearMonth, r: List<DailyRecord>) = calendarCells(ym, r, today, since)
+
     @Test fun dec2026HasTwoLeadingBlanksAnd31Days() {
         val c = calendarCells(YearMonth.of(2026, 12), emptyList())
         assertEquals(2 + 31, c.size)
@@ -15,13 +19,23 @@ class CalendarModelTest {
         assertEquals(LocalDate.of(2026, 12, 31), c.last().date)
     }
 
-    @Test fun starredAndEmptyDays() {
-        val r = DailyRecord("2026-12-05", 3_600_000L, 7_200_000L, starAwarded = true)
-        val c = calendarCells(YearMonth.of(2026, 12), listOf(r)).filter { it.date != null }
-        assertEquals(3_600_000L, c.first { it.date == LocalDate.of(2026, 12, 5) }.totalMs)
-        assertTrue(c.first { it.date == LocalDate.of(2026, 12, 5) }.star)
-        val e = c.first { it.date == LocalDate.of(2026, 12, 6) }
-        assertEquals(0L, e.totalMs); assertFalse(e.star)
+    @Test fun dayStates() {
+        val rs = listOf(
+            DailyRecord("2026-12-05", 7_200_000L, 7_200_000L, starAwarded = true),
+            DailyRecord("2026-12-06", 60_000L, 7_200_000L),
+        )
+        val by = calendarCells(YearMonth.of(2026, 12), rs).filter { it.date != null }.associateBy { it.date!!.dayOfMonth }
+        assertEquals(DayState.DONE, by[5]!!.state); assertEquals(7_200_000L, by[5]!!.goalMs)
+        assertEquals(DayState.MISSED, by[6]!!.state); assertEquals(60_000L, by[6]!!.totalMs)
+        assertEquals(DayState.MISSED, by[7]!!.state) // 잠금을 안 한 지난 날도 미달
+        assertEquals(DayState.NONE, by[2]!!.state)   // 앱을 쓰기 전
+        assertEquals(DayState.TODAY, by[10]!!.state)
+        assertEquals(DayState.NONE, by[11]!!.state)  // 미래
+    }
+
+    @Test fun todayTurnsDoneAsSoonAsGoalIsMet() {
+        val r = DailyRecord("2026-12-10", 7_200_000L, 7_200_000L, starAwarded = true)
+        assertEquals(DayState.DONE, calendarCells(YearMonth.of(2026, 12), listOf(r)).first { it.date == today }.state)
     }
 
     @Test fun leapFebruary2028() {

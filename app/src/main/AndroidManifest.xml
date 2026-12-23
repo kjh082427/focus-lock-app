@@ -7,6 +7,11 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
+    <!-- 앱 안 업데이트: GitHub Releases 확인·내려받기와 설치 요청. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
         <intent><action android:name="android.telecom.InCallService" /></intent>
@@ -15,8 +20,9 @@
     <application
         android:name=".platform.FocusLockApp"
         android:allowBackup="false"
-        android:label="집중 잠금"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:icon="@mipmap/ic_launcher"
+        android:label="${appLabel}"
+        android:theme="@style/App">
         <activity
             android:name=".ui.MainActivity"
             android:exported="true">
@@ -58,6 +64,9 @@
         </receiver>
         <receiver
             android:name=".platform.EndAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".platform.UpdateReceiver"
             android:exported="false" />
     </application>
 </manifest>

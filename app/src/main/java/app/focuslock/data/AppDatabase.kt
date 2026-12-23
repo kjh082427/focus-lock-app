@@ -4,8 +4,9 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [LockState::class, FocusSession::class, DailyRecord::class, Settings::class, CashLedger::class],
-    version = 1,
+    entities = [LockState::class, FocusSession::class, DailyRecord::class, Settings::class, CashLedger::class,
+        CharacterProfile::class, Purchase::class, Equipped::class],
+    version = 2,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -14,4 +15,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun sessions(): SessionDao
     abstract fun daily(): DailyDao
     abstract fun ledger(): LedgerDao
+    abstract fun character(): CharacterDao
+    abstract fun purchases(): PurchaseDao
+    abstract fun equipped(): EquippedDao
 }

@@ -2,11 +2,14 @@ package app.focuslock.platform
 
 import android.content.Context
 import android.content.Intent
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
 import androidx.room.Room
+import app.focuslock.character.CharacterService
 import app.focuslock.data.AppDatabase
+import app.focuslock.data.MIGRATION_1_2
 import app.focuslock.data.LockMode
 import app.focuslock.data.Repository
 import app.focuslock.lock.FinishResult
@@ -32,6 +35,7 @@ object AppGraph {
     private lateinit var app: Context
     lateinit var repository: Repository; private set
     lateinit var settings: SettingsService; private set
+    lateinit var character: CharacterService; private set
     lateinit var policy: DndNotificationPolicy; private set
     lateinit var lockEngine: LockEngine; private set
 
@@ -45,9 +49,11 @@ object AppGraph {
 
     fun init(context: Context) {
         app = context.applicationContext
-        val db = Room.databaseBuilder(app, AppDatabase::class.java, "focuslock.db").build()
+        val db = Room.databaseBuilder(app, AppDatabase::class.java, "focuslock.db")
+            .addMigrations(MIGRATION_1_2).build()
         repository = Repository(db)
         settings = SettingsService(repository) { LocalDate.now(ZoneId.systemDefault()) }
+        character = CharacterService(repository, { LocalDate.now(ZoneId.systemDefault()).toString() }, System::currentTimeMillis)
         policy = DndNotificationPolicy(app)
         lockEngine = LockEngine(
             repository, settings, SessionFinisher(repository, ZoneId.systemDefault()),
@@ -55,7 +61,7 @@ object AppGraph {
             now = System::currentTimeMillis,
             elapsed = SystemClock::elapsedRealtime,
             bootCount = { Settings.Global.getInt(app.contentResolver, Settings.Global.BOOT_COUNT, 0) },
-            onFinished = { _pendingResult.value = it },
+            onFinished = { _pendingResult.value = it; wakeScreen() },
         )
     }
 
@@ -63,6 +69,17 @@ object AppGraph {
     /** 종료됐지만 아직 화면에 보여 주지 않은 결과. 보여 주는 쪽이 [consumeResult]로 비운다. */
     val pendingResult: StateFlow<FinishResult?> get() = _pendingResult
     fun consumeResult() { _pendingResult.value = null }
+    /** 개발자용 미리 보기. */
+    fun showResult(r: FinishResult) { _pendingResult.value = r }
+
+    /** 화면이 꺼진 채 잠금이 끝나면 소리·진동 없이 화면만 잠깐 켠다(결과 화면은 LockActivity가 보여 준다). */
+    @Suppress("DEPRECATION") // 화면을 켜는 플래그는 대체 API가 액티비티 전용이라 이것을 쓴다.
+    private fun wakeScreen() {
+        val pm = app.getSystemService(PowerManager::class.java)
+        if (!pm.isInteractive) runCatching {
+            pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "focuslock:end").acquire(5_000)
+        }.onFailure { Log.w("AppGraph", "screen wake blocked", it) }
+    }
 
     suspend fun awaitRecovered() = _recovered.await()
 
