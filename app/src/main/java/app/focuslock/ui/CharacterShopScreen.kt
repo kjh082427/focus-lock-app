@@ -1,7 +1,5 @@
 package app.focuslock.ui
 
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,7 +31,7 @@ fun CharacterShopScreen() {
     Box(Modifier.fillMaxSize()) {
         Page("캐릭터") {
             if (!free) Text("잠금 중에는 이 화면을 쓸 수 없습니다.", color = MaterialTheme.colorScheme.error)
-            Text("%,d 캐시".format(s.balance), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            CashLine(s.balance)
             // 지금 장비로 싸우는 모습을 그대로 보여 준다(잠금 화면과 같은 장면).
             BattleScene(Modifier.clip(MaterialTheme.shapes.large))
             Segments(GameClass.values().toList(), cls, { it.label }, enabled = free) { c -> run { AppGraph.character.chooseClass(c, gender) } }
@@ -44,43 +42,20 @@ fun CharacterShopScreen() {
             ItemCatalog.forClass(cls, slot).forEach { item ->
                 val equipped = s.equipped[slot] == item.id
                 val owned = item.id in s.owned
-                Surface(
-                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large)
-                        .then(if (equipped) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.large) else Modifier)
-                        .clickable(enabled = free) {
-                            when {
-                                equipped -> run { AppGraph.character.unequip(slot) }
-                                owned -> run { AppGraph.character.equip(item.id) }
-                                else -> confirm = item
-                            }
-                        },
-                    shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer,
-                ) {
-                    Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-                        Sprite(SpriteLayers.character(cls, gender, s.equipped + (slot to item.id), Pose.IDLE), 72.dp, crop = 60)
-                        Column(Modifier.weight(1f)) {
-                            Text(item.name, style = MaterialTheme.typography.titleMedium)
-                            if (equipped) Text("누르면 벗어", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                ShopRow(
+                    item.name, if (equipped) "누르면 벗어" else null,
+                    when { equipped -> "장착 중"; owned -> "보유"; else -> "%,d".format(item.price) }, equipped, free,
+                    onClick = {
+                        when {
+                            equipped -> run { AppGraph.character.unequip(slot) }
+                            owned -> run { AppGraph.character.equip(item.id) }
+                            else -> confirm = item
                         }
-                        Text(
-                            when { equipped -> "장착 중"; owned -> "보유"; else -> "%,d".format(item.price) },
-                            style = MaterialTheme.typography.titleMedium,
-                            color = if (equipped) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                    },
+                ) { Sprite(SpriteLayers.character(cls, gender, s.equipped + (slot to item.id), Pose.IDLE), 72.dp, crop = 60) }
             }
         }
         SnackbarHost(snack, Modifier.align(Alignment.BottomCenter))
     }
-    confirm?.let { item ->
-        val enough = s.balance >= item.price
-        AlertDialog(
-            onDismissRequest = { confirm = null },
-            title = { Text(item.name) },
-            text = { Text(if (enough) "%,d캐시에 살래?".format(item.price) else "캐시가 %,d 모자라".format(item.price - s.balance)) },
-            confirmButton = { TextButton({ confirm = null; run { AppGraph.character.buy(item.id) } }, enabled = enough && free) { Text("사기") } },
-            dismissButton = { TextButton({ confirm = null }) { Text("취소") } },
-        )
-    }
+    confirm?.let { item -> BuyDialog(item.name, item.price, s.balance, { confirm = null }) { run { AppGraph.character.buy(item.id) } } }
 }

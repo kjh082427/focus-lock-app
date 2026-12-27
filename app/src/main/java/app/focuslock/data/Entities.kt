@@ -1,5 +1,6 @@
 package app.focuslock.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -19,6 +20,8 @@ data class LockState(
     val lastElapsed: Long = 0,
     val lastBootCount: Int = 0,
     val prevDnd: String? = null,
+    /** 허용 앱이 화면에 떠 있던 시간. focusedMs에 이미 포함돼 있고, 결과 화면에 따로 보여 주기만 한다. */
+    @ColumnInfo(defaultValue = "0") val allowedMs: Long = 0,
 )
 
 @Entity
@@ -69,7 +72,7 @@ data class CharacterProfile(
     val gender: String? = null,
 )
 
-/** 산 아이템. cls = 직업(class는 예약어). */
+/** 산 아이템. cls = 직업(class는 예약어) 또는 화면 모드(cat / snow). */
 @Entity
 data class Purchase(
     @PrimaryKey val itemId: String,
@@ -77,10 +80,26 @@ data class Purchase(
     val purchasedAt: Long,
 )
 
-/** 직업별 슬롯에 장착한 아이템. 비운 슬롯은 행이 없다. */
+/** 직업·모드별 슬롯에 고른 아이템. 비운 슬롯은 행이 없다. */
 @Entity(primaryKeys = ["cls", "slot"])
 data class Equipped(
     val cls: String,
     val slot: String,
     val itemId: String,
+)
+
+/** 고양이 방에 놓은 가구. 좌표는 장면 좌표(412×300)의 바닥 닿는 점. 행이 없으면 보관함에 있다. */
+@Entity
+data class Placement(
+    @PrimaryKey val itemId: String,
+    val x: Float,
+    val y: Float,
+)
+
+/** 단일 행(id = 1). mode: rpg / cat / snow. villageMs: 눈사람 마을 모드로 집중한 누적 시간. */
+@Entity
+data class ModeState(
+    @PrimaryKey val id: Int = 1,
+    val mode: String = "rpg",
+    val villageMs: Long = 0,
 )

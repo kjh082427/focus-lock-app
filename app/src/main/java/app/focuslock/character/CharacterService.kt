@@ -3,7 +3,6 @@ package app.focuslock.character
 import app.focuslock.data.CashLedger
 import app.focuslock.data.CharacterProfile
 import app.focuslock.data.Equipped
-import app.focuslock.data.Purchase
 import app.focuslock.data.Repository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -59,11 +58,7 @@ class CharacterService(
     suspend fun buy(itemId: String): Result<Unit> = guarded {
         val item = currentItem(itemId) ?: return@guarded fail("지금 직업 아이템이 아니야")
         if (item.basic) return@guarded fail("지금 직업 아이템이 아니야")
-        if (repo.hasItem(itemId)) return@guarded fail("이미 갖고 있어")
-        if (repo.cashBalance() < item.price) return@guarded fail("캐시가 모자라")
-        repo.addLedger(CashLedger(date = today(), delta = -item.price, reason = "PURCHASE"))
-        repo.addPurchase(Purchase(itemId, item.cls.id, now()))
-        Result.success(Unit)
+        repo.purchase(itemId, item.cls.id, item.price, today(), now())
     }
 
     suspend fun equip(itemId: String): Result<Unit> = guarded {
@@ -87,8 +82,5 @@ class CharacterService(
 
     private fun fail(msg: String): Result<Unit> = Result.failure(IllegalStateException(msg))
 
-    /** 잠금 확인과 쓰기를 한 트랜잭션에서 — 연타·동시 호출에도 한 번만 반영된다. */
-    private suspend fun guarded(block: suspend () -> Result<Unit>): Result<Unit> = repo.inTransaction {
-        if (repo.lockState().active) fail("잠금 중에는 바꿀 수 없어") else block()
-    }
+    private suspend fun guarded(block: suspend () -> Result<Unit>): Result<Unit> = repo.whenUnlocked(block)
 }

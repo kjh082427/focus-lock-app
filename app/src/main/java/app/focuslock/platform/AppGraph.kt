@@ -10,11 +10,13 @@ import androidx.room.Room
 import app.focuslock.character.CharacterService
 import app.focuslock.data.AppDatabase
 import app.focuslock.data.MIGRATION_1_2
+import app.focuslock.data.MIGRATION_2_3
 import app.focuslock.data.LockMode
 import app.focuslock.data.Repository
 import app.focuslock.lock.FinishResult
 import app.focuslock.lock.LockEngine
 import app.focuslock.lock.SessionFinisher
+import app.focuslock.scene.SceneService
 import app.focuslock.settings.SettingsService
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -36,6 +38,7 @@ object AppGraph {
     lateinit var repository: Repository; private set
     lateinit var settings: SettingsService; private set
     lateinit var character: CharacterService; private set
+    lateinit var scenes: SceneService; private set
     lateinit var policy: DndNotificationPolicy; private set
     lateinit var lockEngine: LockEngine; private set
 
@@ -50,10 +53,11 @@ object AppGraph {
     fun init(context: Context) {
         app = context.applicationContext
         val db = Room.databaseBuilder(app, AppDatabase::class.java, "focuslock.db")
-            .addMigrations(MIGRATION_1_2).build()
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
         repository = Repository(db)
         settings = SettingsService(repository) { LocalDate.now(ZoneId.systemDefault()) }
         character = CharacterService(repository, { LocalDate.now(ZoneId.systemDefault()).toString() }, System::currentTimeMillis)
+        scenes = SceneService(repository, { LocalDate.now(ZoneId.systemDefault()).toString() }, System::currentTimeMillis)
         policy = DndNotificationPolicy(app)
         lockEngine = LockEngine(
             repository, settings, SessionFinisher(repository, ZoneId.systemDefault()),
@@ -62,6 +66,7 @@ object AppGraph {
             elapsed = SystemClock::elapsedRealtime,
             bootCount = { Settings.Global.getInt(app.contentResolver, Settings.Global.BOOT_COUNT, 0) },
             onFinished = { _pendingResult.value = it; wakeScreen() },
+            takeAllowedMs = AllowedApps.meter::take,
         )
     }
 

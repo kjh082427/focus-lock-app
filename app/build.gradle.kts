@@ -13,8 +13,8 @@ android {
         applicationId = "app.focuslock"
         minSdk = 34
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.1"
+        versionCode = 4
+        versionName = "2.2"
         manifestPlaceholders["appLabel"] = "집중 잠금"
         buildConfigField("boolean", "DEV", "false")
         // 업데이트 흐름을 로컬 서버로 시험할 때만 -PupdateUrl=... 로 바꾼다.

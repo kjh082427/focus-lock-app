@@ -291,4 +291,16 @@ class LockEngineTest {
         assertEquals(1, sessionCount())
         assertFalse(repo.lockState().active)
     }
+
+    @Test fun allowedAppTimeIsReportedButStillCounts() = runBlocking {
+        var used = 99 * MIN // 잠금 전에 남은 값은 버려야 한다
+        val e = LockEngine(repo, settings, SessionFinisher(repo, zone), enforcer, policy, scheduler, { now }, { elapsed }, { boot }, {}, { used.also { used = 0 } })
+        e.start(LockMode.UNLIMITED, null, true)
+        advance(10 * MIN); used = 4 * MIN; e.tick()
+        advance(10 * MIN); used = 3 * MIN
+        val r = e.unlock("1234").getOrThrow()
+        assertEquals(20 * MIN, r.focusedMs); assertEquals(7 * MIN, r.allowedMs)
+        e.start(LockMode.TIMED, 5 * MIN, true); used = 2 * MIN; advance(6 * MIN); e.tick()
+        assertEquals(2 * MIN, e.lastResult()!!.allowedMs); assertEquals(5 * MIN, e.lastResult()!!.focusedMs)
+    }
 }

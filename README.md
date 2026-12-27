@@ -1,14 +1,14 @@
 # 집중 잠금
 
-공부할 때 폰을 스스로 잠그는 안드로이드 앱. 잠금 중에는 전화와 문자만 쓸 수 있고, 비밀번호는 가족 같은 제3자가 정해 본인은 풀 수 없음.
-집중한 시간은 기록으로 쌓이고, 모은 캐시로 캐릭터를 꾸밈.
+공부할 때 폰을 스스로 잠그는 안드로이드 앱. 잠금 중에는 전화와 문자, 직접 고른 허용 앱만 쓸 수 있고, 비밀번호는 가족 같은 제3자가 정해 본인은 풀 수 없음.
+집중한 시간은 기록으로 쌓이고, 모은 캐시로 캐릭터, 고양이 방, 눈사람 마을을 꾸밈.
 
 <p>
   <img src="docs/images/lock.png" width="260" alt="스톱워치 아래에서 도적이 몬스터를 쓰러뜨리는 잠금 화면">
   <img src="docs/images/home.png" width="260" alt="오늘 누적 시간과 목표, 캐릭터가 보이는 홈 화면">
 </p>
 
-최신 버전: **2.1** (2026-12 기준) · [APK 내려받기](https://github.com/kjh082427/focus-lock-app/releases/latest)
+최신 버전: **2.2** (2026-12 기준) · [APK 내려받기](https://github.com/kjh082427/focus-lock-app/releases/latest)
 
 ## 기능
 
@@ -16,6 +16,9 @@
 - **집중 시간:** 스톱워치, 오늘 누적, 하루 목표, 캘린더 기록
 - **보상:** 목표를 채우면 캐시 지급. 연속으로 채울수록 늘어남
 - **캐릭터:** 전사, 도적, 법사가 잠금 화면에서 걸으며 자동으로 싸움. 아이템 36개
+- **고양이 방:** 빈집에 가구를 사서 원하는 자리에 놓음. 고양이가 놓인 가구를 찾아다니며 놀고 잠
+- **눈사람 마을:** 집중 30분마다 눈사람 하나가 완성됨. 못 채운 시간은 다음 잠금으로 이어짐
+- **허용 앱:** 공부에 필요한 앱을 골라 잠금 중에도 사용. 쓴 시간은 결과 화면에 따로 표시
 - **이스터에그:** 집중한 시간대별로 다른 메시지를 담음
 - **앱 안 업데이트:** 2.1부터 새 버전을 앱에서 바로 설치
 
@@ -34,6 +37,7 @@
 | V1 | 2026-12 | 잠금, 집중 시간, 캘린더, 캐시 |
 | V2 (2.0) | 2026-12 | 캐릭터, 자동 전투, 상점 |
 | 2.1 | 2026-12 | 새 디자인, 걷는 전투와 이펙트, 앱 안 업데이트 |
+| 2.2 | 2026-12 | 화면 모드 2개(고양이 방, 눈사람 마을), 허용 앱 |
 
 분야별로 무엇을 왜 그렇게 만들었는지는 아래 기록에 정리함.
 
@@ -43,6 +47,7 @@
 | [기능 구현](docs/branches/feature-implementation.md) | 잠금, 집중 시간, 저장, 업데이트 |
 | [화면 디자인](docs/branches/app-ui.md) | 화면 구성, 테마, 흐름 |
 | [캐릭터와 전투](docs/branches/character.md) | 직업, 전투 연출, 상점, 그림 제작 |
+| [화면 모드](docs/branches/modes.md) | 고양이 방, 눈사람 마을, 허용 앱 |
 
 ## 핵심 설계 결정
 
@@ -75,4 +80,4 @@ Kotlin, Jetpack Compose, Coroutines, Room, Robolectric. 그림 제작 도구는 
 
 ## 그림 출처
 
-캐릭터, 아이템, 몬스터는 [Universal LPC Spritesheet Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator)의 그림을 고쳐 만들었고 CC-BY-SA 3.0 등의 라이선스를 따름. 작가와 라이선스 전체 목록은 [art/CREDITS.md](art/CREDITS.md)에 있음.
+캐릭터, 아이템, 몬스터는 [Universal LPC Spritesheet Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator)의 그림을 고쳐 만들었고 CC-BY-SA 3.0 등의 라이선스를 따름. 작가와 라이선스 전체 목록은 [art/CREDITS.md](art/CREDITS.md)에 있음. 고양이 방과 눈사람 마을은 그림 파일 없이 코드로 직접 그림.

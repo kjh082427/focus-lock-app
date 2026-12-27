@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.focuslock.BuildConfig
 import app.focuslock.platform.AppGraph
 import app.focuslock.platform.Updater
+import app.focuslock.scene.SceneMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -96,14 +97,17 @@ private fun Tabs(ready: Boolean, missing: String?, refresh: Int, onFixSetup: () 
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     var resetPin by remember { mutableStateOf(false) }
     var credits by remember { mutableStateOf(false) }
+    var apps by remember { mutableStateOf(false) }
+    val scene by remember { AppGraph.scenes.state() }.collectAsState(null)
     if (resetPin) { PinSetup({ resetPin = false }) { resetPin = false }; return }
     if (credits) { CreditsScreen { credits = false }; return }
+    if (apps) { AllowedAppsScreen { apps = false }; return }
     if (tab != Tab.HOME) BackHandler { tab = Tab.HOME }
     Scaffold(bottomBar = {
         NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
             Tab.values().forEach { t ->
                 NavigationBarItem(
-                    tab == t, { tab = t }, icon = { Icon(t.icon, null) }, label = { Text(t.label) },
+                    tab == t, { tab = t }, icon = { Icon(t.icon, null) }, label = { Text(if (t == Tab.CHARACTER) scene?.mode?.tab ?: t.label else t.label) },
                     colors = NavigationBarItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.onPrimary, indicatorColor = MaterialTheme.colorScheme.primary,
                     ),
@@ -115,8 +119,8 @@ private fun Tabs(ready: Boolean, missing: String?, refresh: Int, onFixSetup: () 
             when (tab) {
                 Tab.HOME -> HomeScreen(ready, missing, refresh, onFixSetup)
                 Tab.CALENDAR -> CalendarScreen()
-                Tab.CHARACTER -> CharacterShopScreen()
-                Tab.SETTINGS -> SettingsScreen({ resetPin = true }, { credits = true })
+                Tab.CHARACTER -> scene?.let { if (it.mode == SceneMode.RPG) CharacterShopScreen() else SceneShopScreen(it) }
+                Tab.SETTINGS -> SettingsScreen({ resetPin = true }, { credits = true }, { apps = true })
             }
         }
     }
