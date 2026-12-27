@@ -32,4 +32,18 @@ class MigrationTest {
         assertEquals(1L, one("SELECT COUNT(*) FROM DailyRecord"))
         assertEquals(0L, one("SELECT COUNT(*) FROM CharacterProfile"))
     }
+
+    @Test fun migrate2To3KeepsPurchasesAndLock() {
+        helper.createDatabase("mig3.db", 2).apply {
+            execSQL("INSERT INTO CashLedger (date, delta, reason) VALUES ('2026-12-20', 300, 'V2_BONUS')")
+            execSQL("INSERT INTO Purchase (itemId, cls, purchasedAt) VALUES ('warrior_weapon_ironsword', 'warrior', 1)")
+            execSQL("INSERT INTO Equipped (cls, slot, itemId) VALUES ('warrior', 'weapon', 'warrior_weapon_ironsword')")
+            execSQL("INSERT INTO LockState (id, active, mode, startedAt, notifOn, focusedMs, lastElapsed, lastBootCount) VALUES (1, 1, 'UNLIMITED', 5, 1, 777, 0, 0)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate("mig3.db", 3, true, MIGRATION_2_3)
+        fun one(sql: String) = db.query(sql).use { it.moveToFirst(); it.getLong(0) }
+        assertEquals(300L, one("SELECT SUM(delta) FROM CashLedger")); assertEquals(1L, one("SELECT COUNT(*) FROM Purchase")); assertEquals(1L, one("SELECT COUNT(*) FROM Equipped"))
+        assertEquals(777L, one("SELECT focusedMs FROM LockState")); assertEquals(0L, one("SELECT allowedMs FROM LockState")); assertEquals(0L, one("SELECT COUNT(*) FROM ModeState"))
+    }
 }

@@ -22,6 +22,8 @@ class LockEngine(
     private val bootCount: () -> Int,
     /** 종료 정산이 끝날 때마다 호출(UI가 놓친 결과 표시용). */
     private val onFinished: (FinishResult) -> Unit = {},
+    /** 지난 호출 뒤 허용 앱이 떠 있던 시간(부르면 0부터 다시 센다). */
+    private val takeAllowedMs: () -> Long = { 0 },
 ) {
     // 변경 작업은 전부 이 뮤텍스 안에서 상태를 다시 읽는다(tick·unlock·알람 동시 종료 방지).
     // ponytail: 인스턴스 단위 잠금 — 앱 전체에서 LockEngine 하나만 써야 한다.
@@ -32,6 +34,7 @@ class LockEngine(
         if (!settings.hasPin()) return fail("비밀번호가 설정되지 않았습니다")
         if (repo.lockState().active) return fail("이미 잠금 중입니다")
         if (mode == LockMode.TIMED && (durationMs == null || durationMs <= 0)) return fail("잠금 시간이 올바르지 않습니다")
+        takeAllowedMs() // 잠금 전에 남은 값은 버린다
         val t = now()
         val endAt = if (mode == LockMode.TIMED) t + durationMs!! else null
         val active = LockState(
@@ -97,16 +100,20 @@ class LockEngine(
 
     private fun accrued(s: LockState): LockState {
         val a = accrue(Accrual(s.focusedMs, s.lastElapsed, s.lastBootCount), elapsed(), bootCount())
-        return s.copy(focusedMs = a.focusedMs, lastElapsed = a.lastElapsed, lastBootCount = a.bootCount)
+        return s.copy(
+            focusedMs = a.focusedMs, lastElapsed = a.lastElapsed, lastBootCount = a.bootCount,
+            allowedMs = s.allowedMs + takeAllowedMs(),
+        )
     }
 
     /** 시간 만료: endAt 이후 흐른 시간은 빼고, 잠금 길이를 넘지 않게 자른다. */
     private fun timedOut(s: LockState): LockState {
         val endAt = s.endAt!!
-        val add = accrued(s).focusedMs - s.focusedMs
+        val a = accrued(s)
+        val add = a.focusedMs - s.focusedMs
         val over = (now() - endAt).coerceAtLeast(0)
         val focused = s.focusedMs + (add - over).coerceAtLeast(0)
-        return s.copy(focusedMs = minOf(focused, endAt - s.startedAt))
+        return s.copy(focusedMs = minOf(focused, endAt - s.startedAt), allowedMs = a.allowedMs)
     }
 
     /**

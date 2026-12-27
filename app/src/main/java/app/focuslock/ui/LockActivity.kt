@@ -7,7 +7,10 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -17,6 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import app.focuslock.data.DailyRecord
@@ -24,8 +28,11 @@ import app.focuslock.data.LockMode
 import app.focuslock.data.LockState
 import app.focuslock.domain.addCapped
 import app.focuslock.domain.dateOf
+import app.focuslock.platform.AllowedApps
 import app.focuslock.platform.AppGraph
+import app.focuslock.platform.AppInfo
 import app.focuslock.platform.SystemPackageSources
+import app.focuslock.scene.SceneMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -114,6 +121,9 @@ class LockActivity : ComponentActivity() {
             val date = dateOf(st.startedAt, ZoneId.systemDefault()).toString()
             value = AppGraph.repository.dailyRecord(date) ?: DailyRecord(date, 0, AppGraph.repository.settings().dailyGoalMs)
         }
+        val scenes by remember { AppGraph.scenes.state() }.collectAsState(null)
+        val apps by produceState(emptyList<AppInfo>()) { value = withContext(Dispatchers.IO) { AllowedApps.openable() } }
+        var showApps by remember { mutableStateOf(false) }
         if (showPad) {
             PinPad("비밀번호 4자리", onCancel = { showPad = false }) { pin ->
                 // 예외가 새면 프로세스(접근성 서비스 포함)가 죽는다. 성공 결과는 onFinished → pendingResult로 온다.
@@ -148,14 +158,32 @@ class LockActivity : ComponentActivity() {
                 }
             }
             Spacer(Modifier.height(28.dp))
-            BattleScene()
+            ModeScene(extraMs = ms)
+            scenes?.takeIf { it.mode == SceneMode.SNOW }?.let { Text(villageLine(it.villageMs + ms), Modifier.padding(top = 10.dp), color = dim) }
             Spacer(Modifier.height(36.dp))
             Row(Modifier.padding(horizontal = 24.dp), Arrangement.spacedBy(14.dp)) {
                 BigButton("전화", Icons.Default.Phone, Modifier.weight(1f)) { dial() }
                 BigButton("문자", Icons.Default.Email, Modifier.weight(1f)) { sms() }
             }
+            if (apps.isNotEmpty()) FilledTonalButton({ showApps = true }, Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp).heightIn(min = 52.dp), shape = MaterialTheme.shapes.large) {
+                Text("허용 앱 ${apps.size}")
+            }
             Spacer(Modifier.height(20.dp))
             TextButton({ showPad = true }) { Text("해제", color = dim) }
+        }
+        if (showApps) AppsSheet(apps) { showApps = false }
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    private fun AppsSheet(apps: List<AppInfo>, onDismiss: () -> Unit) = ModalBottomSheet(onDismiss) {
+        LazyColumn(Modifier.padding(horizontal = 12.dp).padding(bottom = 20.dp)) {
+            items(apps, { it.pkg }) { a ->
+                Row(
+                    Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable { onDismiss(); launchDefault(a.pkg, Intent()) }.padding(12.dp),
+                    Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+                ) { AppIcon(a.pkg, 40.dp); Text(a.label, style = MaterialTheme.typography.titleMedium) }
+            }
         }
     }
 

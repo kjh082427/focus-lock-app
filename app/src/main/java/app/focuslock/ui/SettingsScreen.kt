@@ -11,17 +11,19 @@ import androidx.compose.ui.unit.dp
 import app.focuslock.BuildConfig
 import app.focuslock.domain.messageFor
 import app.focuslock.lock.FinishResult
+import app.focuslock.platform.AllowedApps
 import app.focuslock.platform.AppGraph
 import app.focuslock.platform.UpdateState
 import app.focuslock.platform.Updater
+import app.focuslock.scene.SceneMode
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 private const val MAX_GOAL_MIN = 15 * 60
 
-/** [onResetPin]·[onCredits]: 탭 밖 전체 화면으로 여는 것들. */
+/** [onResetPin]·[onCredits]·[onApps]: 탭 밖 전체 화면으로 여는 것들. */
 @Composable
-fun SettingsScreen(onResetPin: () -> Unit, onCredits: () -> Unit) {
+fun SettingsScreen(onResetPin: () -> Unit, onCredits: () -> Unit, onApps: () -> Unit) {
     val scope = rememberCoroutineScope()
     val ctx = LocalContext.current
     var reload by remember { mutableIntStateOf(0) }
@@ -31,6 +33,8 @@ fun SettingsScreen(onResetPin: () -> Unit, onCredits: () -> Unit) {
     val changedToday = s?.goalChangedDate == LocalDate.now().toString()
     val theme by UiPrefs.theme.collectAsState()
     val update by Updater.state.collectAsState()
+    val scene by remember { AppGraph.scenes.state() }.collectAsState(null)
+    val apps by AllowedApps.chosen.collectAsState()
     var goalDialog by remember { mutableStateOf(false) }
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -43,6 +47,15 @@ fun SettingsScreen(onResetPin: () -> Unit, onCredits: () -> Unit) {
                 OutlinedButton({ goalDialog = true }, enabled = free && s != null && !changedToday) { Text("변경") }
             }
             Text(if (changedToday) "오늘은 이미 바꿨어" else "하루에 한 번만 바꿀 수 있어", style = MaterialTheme.typography.bodySmall, color = dim)
+        }
+        Panel {
+            Text("화면 모드", style = MaterialTheme.typography.titleMedium)
+            scene?.let { sc -> Segments(SceneMode.values().toList(), sc.mode, { if (it == SceneMode.SNOW) "눈사람" else it.label }, enabled = free) { m -> scope.launch { AppGraph.scenes.setMode(m) } } }
+            Text("잠금 화면과 상점이 함께 바뀌어. 산 물건과 캐시는 그대로야.", style = MaterialTheme.typography.bodySmall, color = dim)
+        }
+        Panel {
+            Line(if (apps.isEmpty()) "허용할 앱" else "허용할 앱 ${apps.size}개", free, onApps)
+            Text("전화와 문자 말고도 잠금 중에 쓸 앱을 골라 둘 수 있어", style = MaterialTheme.typography.bodySmall, color = dim)
         }
         Panel {
             Text("테마", style = MaterialTheme.typography.titleMedium)
@@ -116,4 +129,6 @@ private fun DevPanel() = Panel {
             }, Modifier.weight(1f), contentPadding = PaddingValues(0.dp)) { Text("${i + 1}") }
         }
     }
+    val scope = rememberCoroutineScope()
+    OutlinedButton({ scope.launch { AppGraph.scenes.skipVillage(5 * 60_000) } }) { Text("눈사람 마을 5분 앞으로") }
 }

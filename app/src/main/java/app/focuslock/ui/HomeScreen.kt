@@ -66,7 +66,7 @@ fun HomeScreen(ready: Boolean, missing: String?, refresh: Int, onFixSetup: () ->
                 Stat("캐시", "%,d".format(cash), Modifier.weight(1f))
                 Stat("연속 달성", "${today.streak}일", Modifier.weight(1f))
             }
-            BattleScene(Modifier.clip(MaterialTheme.shapes.large), animate = false)
+            ModeScene(Modifier.clip(MaterialTheme.shapes.large), animate = false)
         }
         Spacer(Modifier.height(14.dp))
         missing?.let {

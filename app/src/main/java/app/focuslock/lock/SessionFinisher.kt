@@ -5,6 +5,8 @@ import app.focuslock.domain.addCapped
 import app.focuslock.domain.cashForStreakDay
 import app.focuslock.domain.dateOf
 import app.focuslock.domain.messageFor
+import app.focuslock.scene.SceneMode
+import app.focuslock.scene.snowmenAt
 import java.time.ZoneId
 
 data class FinishResult(
@@ -13,6 +15,9 @@ data class FinishResult(
     val message: String,
     val starAwarded: Boolean,
     val cashAwarded: Int,
+    val allowedMs: Long = 0,
+    /** 이번 잠금에서 완성한 눈사람 수(눈사람 마을 모드일 때만). */
+    val snowmen: Int = 0,
 )
 
 class SessionFinisher(private val repo: Repository, private val zone: ZoneId) {
@@ -37,6 +42,14 @@ class SessionFinisher(private val repo: Repository, private val zone: ZoneId) {
                 award = true
             }
             repo.saveDaily(rec)
-            FinishResult(state.focusedMs, rec.totalMs, messageFor(state.focusedMs), award, cash)
+            val mode = repo.modeState()
+            var snowmen = 0
+            if (mode.mode == SceneMode.SNOW.id) {
+                val total = mode.villageMs + state.focusedMs
+                snowmen = snowmenAt(total) - snowmenAt(mode.villageMs)
+                repo.saveModeState(mode.copy(villageMs = total))
+            }
+            FinishResult(state.focusedMs, rec.totalMs, messageFor(state.focusedMs), award, cash,
+                allowedMs = state.allowedMs.coerceIn(0, state.focusedMs), snowmen = snowmen)
         }
 }

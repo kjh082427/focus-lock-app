@@ -35,6 +35,8 @@ fun ResultScreen(result: FinishResult, onDone: () -> Unit) {
             Text("이번 집중", color = dim)
             Text(formatTotal(result.focusedMs), style = MaterialTheme.typography.displayLarge)
             Text("오늘 누적  ${formatTotal(result.todayTotalMs)}", style = MaterialTheme.typography.titleMedium, color = dim)
+            if (result.allowedMs >= 1000) Text("허용 앱 사용  ${formatTotal(result.allowedMs)}", color = dim)
+            if (result.snowmen > 0) Text("눈사람 ${result.snowmen}개 완성!", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary)
             Spacer(Modifier.height(18.dp))
             Message(bandOf(result.focusedMs), result.message)
             if (result.starAwarded) { Spacer(Modifier.height(10.dp)); GoalCard(result.cashAwarded) }

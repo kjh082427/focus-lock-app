@@ -17,7 +17,9 @@ class DndNotificationPolicy(context: Context) : NotificationPolicy {
         if (!nm.isNotificationPolicyAccessGranted) return prev
         val effects = if (notifOn) EFFECTS_NOTIF_ON else EFFECTS_NOTIF_ON or EFFECTS_EXTRA_NOTIF_OFF
         // 정책을 먼저 걸고 필터를 켠다.
-        nm.notificationPolicy = Policy(CATEGORIES, Policy.PRIORITY_SENDERS_ANY, Policy.PRIORITY_SENDERS_ANY, effects)
+        // 허용 앱이 있으면 인강·AI 음성이 들리도록 미디어 소리를 연다.
+        val categories = if (AllowedApps.chosen.value.isEmpty()) CATEGORIES else CATEGORIES or Policy.PRIORITY_CATEGORY_MEDIA
+        nm.notificationPolicy = Policy(categories, Policy.PRIORITY_SENDERS_ANY, Policy.PRIORITY_SENDERS_ANY, effects)
         nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
         return prev
     }

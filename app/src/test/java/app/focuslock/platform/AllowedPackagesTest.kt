@@ -1,5 +1,6 @@
 package app.focuslock.platform
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,5 +38,24 @@ class AllowedPackagesTest {
         assertFalse(a.isAllowed("com.dialer"))
         assertFalse(a.isAllowed("null"))
         assertFalse(a.isAllowed(""))
+    }
+
+    @Test fun chosenAppsAndPickersOnlyWhenChosen() {
+        fun of(c: Set<String>) = AllowedPackages(object : PackageSources by Fake() {
+            override fun chosen() = c
+            override fun pickers() = listOf("com.files")
+        })
+        assertFalse(of(emptySet()).isAllowed("com.ai")); assertFalse(of(emptySet()).isAllowed("com.files"))
+        val a = of(setOf("com.ai"))
+        assertTrue(a.isAllowed("com.ai")); assertTrue(a.isAllowed("com.files")); assertFalse(a.isAllowed("com.some.game")); assertFalse(a.isAllowed("com.android.settings"))
+        assertTrue(a.isChosen("com.ai")); assertFalse(a.isChosen("com.dialer"))
+        assertTrue(a.isOverlay("com.keyboard")); assertFalse(a.isOverlay("com.ai"))
+    }
+
+    @Test fun meterCountsOnlyWhileAppIsOnLitScreen() {
+        var t = 0L; val m = AppUseMeter { t }
+        t = 10; m.foreground(true); t = 30; assertEquals(20L, m.take()); assertEquals(0L, m.take())
+        t = 40; m.screen(false); t = 100; m.screen(true); t = 105; m.foreground(false); t = 200
+        assertEquals(15L, m.take())
     }
 }

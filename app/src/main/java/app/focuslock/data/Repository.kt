@@ -2,6 +2,7 @@ package app.focuslock.data
 
 import androidx.room.withTransaction
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.time.YearMonth
 
 class Repository(private val db: AppDatabase) {
@@ -41,5 +42,26 @@ class Repository(private val db: AppDatabase) {
     suspend fun putEquipped(e: Equipped) = db.equipped().put(e)
     suspend fun removeEquipped(cls: String, slot: String) = db.equipped().remove(cls, slot)
 
+    suspend fun modeState(): ModeState = db.scene().mode() ?: ModeState()
+    fun modeStateFlow(): Flow<ModeState> = db.scene().modeFlow().map { it ?: ModeState() }
+    suspend fun saveModeState(m: ModeState) = db.scene().putMode(m)
+    fun placementsFlow(): Flow<List<Placement>> = db.scene().placementsFlow()
+    suspend fun place(p: Placement) = db.scene().place(p)
+    suspend fun unplace(itemId: String) = db.scene().unplace(itemId)
+
     suspend fun <T> inTransaction(block: suspend () -> T): T = db.withTransaction(block)
+
+    /** 잠금 확인과 쓰기를 한 트랜잭션에서 — 연타·동시 호출에도 한 번만 반영된다. */
+    suspend fun whenUnlocked(block: suspend () -> Result<Unit>): Result<Unit> = inTransaction {
+        if (lockState().active) Result.failure(IllegalStateException("잠금 중에는 바꿀 수 없어")) else block()
+    }
+
+    /** 사기: 모든 모드가 잔액 하나를 같이 쓴다. [whenUnlocked] 안에서만 부른다. */
+    suspend fun purchase(itemId: String, owner: String, price: Long, date: String, now: Long): Result<Unit> {
+        if (hasItem(itemId)) return Result.failure(IllegalStateException("이미 갖고 있어"))
+        if (cashBalance() < price) return Result.failure(IllegalStateException("캐시가 모자라"))
+        addLedger(CashLedger(date = date, delta = -price, reason = "PURCHASE"))
+        addPurchase(Purchase(itemId, owner, now))
+        return Result.success(Unit)
+    }
 }

@@ -15,6 +15,11 @@
 
     <queries>
         <intent><action android:name="android.telecom.InCallService" /></intent>
+        <!-- 허용할 앱 고르기: 실행 아이콘이 있는 앱과 홈 화면, 파일·사진 고르기만 보인다(QUERY_ALL_PACKAGES 불필요). -->
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+        <intent><action android:name="android.intent.action.OPEN_DOCUMENT" /><category android:name="android.intent.category.OPENABLE" /><data android:mimeType="*/*" /></intent>
+        <intent><action android:name="android.provider.action.PICK_IMAGES" /></intent>
     </queries>
 
     <application

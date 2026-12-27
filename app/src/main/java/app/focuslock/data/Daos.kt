@@ -64,3 +64,13 @@ interface EquippedDao {
     @Insert(onConflict = REPLACE) suspend fun put(e: Equipped)
     @Query("DELETE FROM Equipped WHERE cls = :cls AND slot = :slot") suspend fun remove(cls: String, slot: String)
 }
+
+@Dao
+interface SceneDao {
+    @Query("SELECT * FROM ModeState WHERE id = 1") suspend fun mode(): ModeState?
+    @Query("SELECT * FROM ModeState WHERE id = 1") fun modeFlow(): Flow<ModeState?>
+    @Insert(onConflict = REPLACE) suspend fun putMode(m: ModeState)
+    @Query("SELECT * FROM Placement") fun placementsFlow(): Flow<List<Placement>>
+    @Insert(onConflict = REPLACE) suspend fun place(p: Placement)
+    @Query("DELETE FROM Placement WHERE itemId = :itemId") suspend fun unplace(itemId: String)
+}
