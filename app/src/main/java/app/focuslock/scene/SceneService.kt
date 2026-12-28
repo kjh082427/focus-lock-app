@@ -42,7 +42,7 @@ class SceneService(private val repo: Repository, private val today: () -> String
 
     /** 산 가구는 기본 자리에 놓이고, 고르는 물건은 바로 고른 상태가 된다. */
     suspend fun buy(id: String): Result<Unit> = repo.whenUnlocked {
-        val item = SceneCatalog.byId(id)?.takeIf { !it.basic } ?: return@whenUnlocked fail("살 수 없는 물건이야")
+        val item = SceneCatalog.byId(id)?.takeIf { !it.basic } ?: return@whenUnlocked fail("살 수 없는 물건입니다")
         repo.purchase(id, item.group.mode.id, item.price, today(), now()).onSuccess {
             Furniture.of(id)?.let { f -> repo.place(Placement(id, f.home.x, f.home.y)) }
             if (item.group.pick) repo.putEquipped(Equipped(item.group.mode.id, item.group.name, id))
@@ -50,12 +50,12 @@ class SceneService(private val repo: Repository, private val today: () -> String
     }
 
     suspend fun pick(id: String): Result<Unit> = ownedItem(id) { item ->
-        if (!item.group.pick) return@ownedItem fail("고르는 물건이 아니야")
+        if (!item.group.pick) return@ownedItem fail("고르는 물건이 아닙니다")
         repo.putEquipped(Equipped(item.group.mode.id, item.group.name, id)); Result.success(Unit)
     }
 
     suspend fun place(id: String, at: Spot): Result<Unit> = ownedItem(id) {
-        val f = Furniture.of(id) ?: return@ownedItem fail("놓을 수 없는 물건이야")
+        val f = Furniture.of(id) ?: return@ownedItem fail("놓을 수 없는 물건입니다")
         val p = f.clamp(at)
         repo.place(Placement(id, p.x, p.y)); Result.success(Unit)
     }
@@ -65,7 +65,7 @@ class SceneService(private val repo: Repository, private val today: () -> String
 
     private suspend fun ownedItem(id: String, block: suspend (SceneItem) -> Result<Unit>): Result<Unit> = repo.whenUnlocked {
         val item = SceneCatalog.byId(id)
-        if (item == null || (!item.basic && !repo.hasItem(id))) fail("아직 안 산 물건이야") else block(item)
+        if (item == null || (!item.basic && !repo.hasItem(id))) fail("아직 사지 않은 물건입니다") else block(item)
     }
 
     private fun fail(msg: String): Result<Unit> = Result.failure(IllegalStateException(msg))

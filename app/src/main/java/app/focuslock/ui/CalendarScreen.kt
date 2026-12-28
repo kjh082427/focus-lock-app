@@ -76,7 +76,7 @@ fun CalendarScreen() {
             Panel {
                 Text("${c.date!!.monthValue}월 ${c.date.dayOfMonth}일", style = MaterialTheme.typography.titleMedium)
                 Text("누적 ${formatHm(c.totalMs)}")
-                Text(c.goalMs?.let { "목표 ${formatHm(it)}" } ?: "잠근 기록이 없어", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(c.goalMs?.let { "목표 ${formatHm(it)}" } ?: "잠근 기록이 없습니다", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

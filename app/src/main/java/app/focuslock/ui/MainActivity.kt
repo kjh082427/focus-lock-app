@@ -48,8 +48,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             SystemBars()
             FocusTheme {
-                val status = remember(resumes) { readSetup(this) }
-                val missing = if (BuildConfig.DEV) null else status.missing
+                val alive = blockerAlive()
+                val status = remember(resumes, alive) {
+                    // 개발자용은 바로 둘러볼 수 있게 하되, 없으면 아무것도 막지 못하는 접근성만은 확인한다.
+                    readSetup(this, alive).let { if (BuildConfig.DEV) it.copy(dnd = true, battery = true, alarm = true, notif = true) else it }
+                }
+                val missing = status.warning
                 var pinSet by remember { mutableStateOf<Boolean?>(null) }
                 LaunchedEffect(resumes) { AppGraph.awaitRecovered(); pinSet = AppGraph.settings.hasPin() }
                 var fixing by remember { mutableStateOf(false) }
@@ -62,7 +66,7 @@ class MainActivity : ComponentActivity() {
                     pinSet == null || c == null -> {}
                     pending != null -> ResultScreen(pending!!) { AppGraph.consumeResult() }
                     // 한 번 끝낸 뒤 권한이 빠진 경우는 홈의 경고로 알리고, 누르면 이 화면으로 온다.
-                    !ready && (fixing || !UiPrefs.setupDone) -> {
+                    !ready && (fixing || (!UiPrefs.setupDone && !BuildConfig.DEV)) -> {
                         if (fixing) BackHandler { fixing = false }
                         OnboardingScreen(status, pinSet == true) { pinSet = true }
                     }

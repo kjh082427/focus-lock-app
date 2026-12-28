@@ -34,7 +34,7 @@ fun AllowedAppsScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         TextButton(onBack) { Text("‹ 뒤로") }
         Text("허용할 앱", style = MaterialTheme.typography.headlineSmall)
-        Text("켜 둔 앱은 잠금 중에도 쓸 수 있어. 쓴 시간은 결과 화면에 따로 나와.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("켜 둔 앱은 잠금 중에도 쓸 수 있습니다. 쓴 시간은 결과 화면에 따로 나옵니다.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), placeholder = { Text("앱 이름 찾기") }, singleLine = true)
         LazyColumn(Modifier.weight(1f)) {
             if (query.isBlank()) {

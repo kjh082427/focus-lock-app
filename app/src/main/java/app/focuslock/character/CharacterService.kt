@@ -56,20 +56,20 @@ class CharacterService(
     }
 
     suspend fun buy(itemId: String): Result<Unit> = guarded {
-        val item = currentItem(itemId) ?: return@guarded fail("지금 직업 아이템이 아니야")
-        if (item.basic) return@guarded fail("지금 직업 아이템이 아니야")
+        val item = currentItem(itemId) ?: return@guarded fail("지금 직업의 아이템이 아닙니다")
+        if (item.basic) return@guarded fail("지금 직업의 아이템이 아닙니다")
         repo.purchase(itemId, item.cls.id, item.price, today(), now())
     }
 
     suspend fun equip(itemId: String): Result<Unit> = guarded {
-        val item = currentItem(itemId) ?: return@guarded fail("지금 직업 아이템이 아니야")
-        if (!item.basic && !repo.hasItem(itemId)) return@guarded fail("아직 안 산 아이템이야")
+        val item = currentItem(itemId) ?: return@guarded fail("지금 직업의 아이템이 아닙니다")
+        if (!item.basic && !repo.hasItem(itemId)) return@guarded fail("아직 사지 않은 아이템입니다")
         repo.putEquipped(Equipped(item.cls.id, item.slot.id, itemId))
         Result.success(Unit)
     }
 
     suspend fun unequip(slot: Slot): Result<Unit> = guarded {
-        val cls = GameClass.of(repo.characterProfile()?.selectedClass) ?: return@guarded fail("직업을 먼저 골라줘")
+        val cls = GameClass.of(repo.characterProfile()?.selectedClass) ?: return@guarded fail("직업을 먼저 골라 주세요")
         if (slot.clearable) repo.removeEquipped(cls.id, slot.id)
         else repo.putEquipped(Equipped(cls.id, slot.id, ItemCatalog.basic(cls, slot)!!.id))
         Result.success(Unit)

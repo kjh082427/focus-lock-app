@@ -31,6 +31,7 @@ import app.focuslock.domain.dateOf
 import app.focuslock.platform.AllowedApps
 import app.focuslock.platform.AppGraph
 import app.focuslock.platform.AppInfo
+import app.focuslock.platform.FocusAccessibilityService
 import app.focuslock.platform.SystemPackageSources
 import app.focuslock.scene.SceneMode
 import kotlinx.coroutines.CancellationException
@@ -59,6 +60,9 @@ class LockActivity : ComponentActivity() {
 
     private var resultWatch: Job? = null
     override fun onDestroy() { resultWatch?.cancel(); super.onDestroy() }
+    override fun onResume() { super.onResume(); onTop = true }
+    override fun onPause() { onTop = false; super.onPause() }
+    companion object { /** 잠금 화면이 지금 앞에 있는지. 접근성 서비스가 본다. */ @Volatile var onTop = false; private set }
 
     // 앱이 여러 개면 암시적 인텐트가 선택 창을 띄우고, 선택 창은 허용 패키지가 아니라 튕겨 나간다 —
     // 기본 앱을 직접 띄운다. QUERY_ALL_PACKAGES 없이 안 보이는 패키지면 MAIN/LAUNCHER+setPackage로
@@ -68,6 +72,7 @@ class LockActivity : ComponentActivity() {
     private fun sms() = launchDefault(sources.sms(), Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MESSAGING))
 
     private fun launchDefault(pkg: String?, fallback: Intent) {
+        FocusAccessibilityService.leaving()
         val explicit = pkg?.let {
             packageManager.getLaunchIntentForPackage(it)
                 ?: Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(it)
@@ -127,17 +132,23 @@ class LockActivity : ComponentActivity() {
         if (showPad) {
             PinPad("비밀번호 4자리", onCancel = { showPad = false }) { pin ->
                 // 예외가 새면 프로세스(접근성 서비스 포함)가 죽는다. 성공 결과는 onFinished → pendingResult로 온다.
-                try { if (AppGraph.unlock(pin).isSuccess) null else "틀렸어" }
+                try { if (AppGraph.unlock(pin).isSuccess) null else "비밀번호가 틀렸습니다" }
                 catch (e: CancellationException) { throw e } catch (e: Exception) { "처리 중 오류가 발생했습니다" }
             }
             return
         }
+        val alive = blockerAlive()
         val dim = MaterialTheme.colorScheme.onSurfaceVariant
         Column(
             Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(36.dp))
+            if (!alive) Text(
+                "접근성이 꺼져 다른 앱을 막지 못하고 있습니다. 눌러서 '집중 잠금'을 다시 켜 주세요", color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.fillMaxWidth().clickable { runCatching { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) } }
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+            )
             Text(formatStopwatch(ms), style = MaterialTheme.typography.displayLarge)
             val end = st.endAt
             Text(

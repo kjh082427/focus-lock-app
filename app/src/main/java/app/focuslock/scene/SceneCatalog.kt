@@ -20,8 +20,8 @@ data class SceneItem(val id: String, val group: Group, val name: String, val pri
 
 object SceneCatalog {
     val all: List<SceneItem> = listOf(
-        SceneItem("cat_cushion", Group.FURNITURE, "방석", 150, "고양이가 여기서 자"),
-        SceneItem("cat_ball", Group.FURNITURE, "공", 150, "고양이가 갖고 놀아"),
+        SceneItem("cat_cushion", Group.FURNITURE, "방석", 150, "고양이가 여기서 잡니다"),
+        SceneItem("cat_ball", Group.FURNITURE, "공", 150, "고양이가 갖고 놉니다"),
         SceneItem("cat_rug", Group.FURNITURE, "러그", 200),
         SceneItem("cat_plant", Group.FURNITURE, "화분", 250),
         SceneItem("cat_lamp", Group.FURNITURE, "스탠드", 300),
@@ -29,9 +29,9 @@ object SceneCatalog {
         SceneItem("cat_table", Group.FURNITURE, "탁자", 350),
         SceneItem("cat_shelf", Group.FURNITURE, "책장", 400),
         SceneItem("cat_tent", Group.FURNITURE, "텐트", 700),
-        SceneItem("cat_tower", Group.FURNITURE, "캣타워", 800, "고양이가 올라가 쉬어"),
+        SceneItem("cat_tower", Group.FURNITURE, "캣타워", 800, "고양이가 올라가 쉽니다"),
         SceneItem("cat_sofa", Group.FURNITURE, "소파", 1000),
-        SceneItem("cat_wheel", Group.FURNITURE, "캣휠", 1200, "고양이가 달려"),
+        SceneItem("cat_wheel", Group.FURNITURE, "캣휠", 1200, "고양이가 달립니다"),
 
         SceneItem("cat_coat_cheese", Group.COAT, "치즈", 0),
         SceneItem("cat_coat_gray", Group.COAT, "회색 줄무늬", 600),

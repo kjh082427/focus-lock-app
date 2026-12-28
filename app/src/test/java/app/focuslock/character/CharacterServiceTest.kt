@@ -75,26 +75,26 @@ class CharacterServiceTest {
     @Test fun buyTwiceChargesOnce() = runBlocking {
         svc.chooseClass(W, Gender.MALE)
         assertTrue(svc.buy(sword).isSuccess)
-        assertEquals("이미 갖고 있어", svc.buy(sword).exceptionOrNull()?.message)
+        assertEquals("이미 갖고 있습니다", svc.buy(sword).exceptionOrNull()?.message)
         assertEquals(1, repo.ledgerCount("PURCHASE"))
         assertEquals(1, repo.ownedItems("warrior").size)
     }
 
     @Test fun buyFailsWhenInsufficient() = runBlocking {
         svc.chooseClass(W, Gender.MALE)
-        assertEquals("캐시가 모자라", svc.buy("warrior_weapon_longsword").exceptionOrNull()?.message)
+        assertEquals("캐시가 모자랍니다", svc.buy("warrior_weapon_longsword").exceptionOrNull()?.message)
         assertEquals(300L, repo.cashBalance())
     }
 
     @Test fun buyRejectsOtherClassItem() = runBlocking {
         svc.chooseClass(W, Gender.MALE)
-        assertEquals("지금 직업 아이템이 아니야", svc.buy("rogue_weapon_dagger").exceptionOrNull()?.message)
+        assertEquals("지금 직업의 아이템이 아닙니다", svc.buy("rogue_weapon_dagger").exceptionOrNull()?.message)
         assertEquals(0, repo.ledgerCount("PURCHASE"))
     }
 
     @Test fun equipRequiresOwnership() = runBlocking {
         svc.chooseClass(W, Gender.MALE)
-        assertEquals("아직 안 산 아이템이야", svc.equip(sword).exceptionOrNull()?.message)
+        assertEquals("아직 사지 않은 아이템입니다", svc.equip(sword).exceptionOrNull()?.message)
         assertTrue(svc.equip("warrior_body_basic").isSuccess)
     }
 

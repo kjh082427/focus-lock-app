@@ -53,13 +53,13 @@ class Repository(private val db: AppDatabase) {
 
     /** 잠금 확인과 쓰기를 한 트랜잭션에서 — 연타·동시 호출에도 한 번만 반영된다. */
     suspend fun whenUnlocked(block: suspend () -> Result<Unit>): Result<Unit> = inTransaction {
-        if (lockState().active) Result.failure(IllegalStateException("잠금 중에는 바꿀 수 없어")) else block()
+        if (lockState().active) Result.failure(IllegalStateException("잠금 중에는 바꿀 수 없습니다")) else block()
     }
 
     /** 사기: 모든 모드가 잔액 하나를 같이 쓴다. [whenUnlocked] 안에서만 부른다. */
     suspend fun purchase(itemId: String, owner: String, price: Long, date: String, now: Long): Result<Unit> {
-        if (hasItem(itemId)) return Result.failure(IllegalStateException("이미 갖고 있어"))
-        if (cashBalance() < price) return Result.failure(IllegalStateException("캐시가 모자라"))
+        if (hasItem(itemId)) return Result.failure(IllegalStateException("이미 갖고 있습니다"))
+        if (cashBalance() < price) return Result.failure(IllegalStateException("캐시가 모자랍니다"))
         addLedger(CashLedger(date = date, delta = -price, reason = "PURCHASE"))
         addPurchase(Purchase(itemId, owner, now))
         return Result.success(Unit)

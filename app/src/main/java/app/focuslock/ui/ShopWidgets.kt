@@ -33,8 +33,8 @@ fun ShopRow(name: String, note: String?, status: String, selected: Boolean, enab
 fun BuyDialog(name: String, price: Long, balance: Long, onDismiss: () -> Unit, onBuy: () -> Unit) = AlertDialog(
     onDismissRequest = onDismiss,
     title = { Text(name) },
-    text = { Text(if (balance >= price) "%,d캐시에 살래?".format(price) else "캐시가 %,d 모자라".format(price - balance)) },
-    confirmButton = { TextButton({ onDismiss(); onBuy() }, enabled = balance >= price) { Text("사기") } },
+    text = { Text(if (balance >= price) "%,d캐시에 구매할까요?".format(price) else "캐시가 %,d 모자랍니다".format(price - balance)) },
+    confirmButton = { TextButton({ onDismiss(); onBuy() }, enabled = balance >= price) { Text("구매") } },
     dismissButton = { TextButton(onDismiss) { Text("취소") } },
 )
 

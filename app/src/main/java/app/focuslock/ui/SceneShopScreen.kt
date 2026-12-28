@@ -27,7 +27,7 @@ fun SceneShopScreen(s: SceneState) {
     var selected by remember(s.mode) { mutableStateOf<String?>(null) }
     val snack = remember { SnackbarHostState() }
     fun run(then: () -> Unit = {}, block: suspend () -> Result<Unit>) = scope.launch {
-        block().fold({ then() }, { snack.showSnackbar(it.message ?: "안 됐어") })
+        block().fold({ then() }, { snack.showSnackbar(it.message ?: "처리하지 못했습니다") })
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -39,8 +39,8 @@ fun SceneShopScreen(s: SceneState) {
                 Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                     Text(
                         when {
-                            !arranging -> if (s.placed.isEmpty()) "가구를 사서 빈집을 채워 봐" else "가구를 원하는 자리로 옮길 수 있어"
-                            selected == null -> "옮길 가구를 끌어 봐"
+                            !arranging -> if (s.placed.isEmpty()) "가구를 사서 빈집을 채워 보세요" else "가구를 원하는 자리로 옮길 수 있습니다"
+                            selected == null -> "옮길 가구를 끌어 보세요"
                             else -> SceneCatalog.byId(selected!!)?.name.orEmpty()
                         }, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -60,7 +60,7 @@ fun SceneShopScreen(s: SceneState) {
                 val placed = item.id in s.placed
                 val furniture = item.group == Group.FURNITURE
                 ShopRow(
-                    item.name, if (furniture && owned && !placed) "누르면 방에 놓아" else item.note,
+                    item.name, if (furniture && owned && !placed) "누르면 방에 놓습니다" else item.note,
                     when { !owned -> "%,d".format(item.price); picked -> "사용 중"; furniture -> if (placed) "놓음" else "보관 중"; else -> "보유" },
                     selected = picked || (arranging && selected == item.id), enabled = free,
                     onClick = {

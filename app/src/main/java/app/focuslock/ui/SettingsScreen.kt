@@ -46,16 +46,16 @@ fun SettingsScreen(onResetPin: () -> Unit, onCredits: () -> Unit, onApps: () -> 
                 Text(s?.let { formatHm(it.dailyGoalMs) } ?: "", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
                 OutlinedButton({ goalDialog = true }, enabled = free && s != null && !changedToday) { Text("변경") }
             }
-            Text(if (changedToday) "오늘은 이미 바꿨어" else "하루에 한 번만 바꿀 수 있어", style = MaterialTheme.typography.bodySmall, color = dim)
+            Text(if (changedToday) "오늘은 이미 바꿨습니다" else "하루에 한 번만 바꿀 수 있습니다", style = MaterialTheme.typography.bodySmall, color = dim)
         }
         Panel {
             Text("화면 모드", style = MaterialTheme.typography.titleMedium)
             scene?.let { sc -> Segments(SceneMode.values().toList(), sc.mode, { if (it == SceneMode.SNOW) "눈사람" else it.label }, enabled = free) { m -> scope.launch { AppGraph.scenes.setMode(m) } } }
-            Text("잠금 화면과 상점이 함께 바뀌어. 산 물건과 캐시는 그대로야.", style = MaterialTheme.typography.bodySmall, color = dim)
+            Text("잠금 화면과 상점이 함께 바뀝니다. 산 물건과 캐시는 남습니다.", style = MaterialTheme.typography.bodySmall, color = dim)
         }
         Panel {
             Line(if (apps.isEmpty()) "허용할 앱" else "허용할 앱 ${apps.size}개", free, onApps)
-            Text("전화와 문자 말고도 잠금 중에 쓸 앱을 골라 둘 수 있어", style = MaterialTheme.typography.bodySmall, color = dim)
+            Text("전화와 문자 말고도 잠금 중에 쓸 앱을 골라 둘 수 있습니다", style = MaterialTheme.typography.bodySmall, color = dim)
         }
         Panel {
             Text("테마", style = MaterialTheme.typography.titleMedium)
@@ -69,10 +69,10 @@ fun SettingsScreen(onResetPin: () -> Unit, onCredits: () -> Unit, onApps: () -> 
             Text("버전 ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
             Text(
                 when (val u = update) {
-                    UpdateState.Idle -> "새 버전이 나오면 여기서 바로 업데이트할 수 있어"
+                    UpdateState.Idle -> "새 버전이 나오면 여기서 바로 업데이트할 수 있습니다"
                     UpdateState.Checking -> "확인하는 중…"
-                    UpdateState.Latest -> "최신 버전이야"
-                    is UpdateState.Available -> "새 버전 ${u.version} 나왔어"
+                    UpdateState.Latest -> "최신 버전입니다"
+                    is UpdateState.Available -> "새 버전(${u.version})이 나왔습니다"
                     is UpdateState.Downloading -> "받는 중 ${u.percent}%"
                     UpdateState.Installing -> "설치 창에서 '업데이트'를 눌러 주세요"
                     is UpdateState.Failed -> u.message
@@ -106,7 +106,7 @@ private fun GoalDialog(initial: Int, onDismiss: () -> Unit, onSaved: () -> Unit)
         text = {
             Column {
                 TimeWheel(initial, 15) { min = it }
-                Text(error ?: if (min > MAX_GOAL_MIN) "최대 15시간까지야" else " ", color = MaterialTheme.colorScheme.error)
+                Text(error ?: if (min > MAX_GOAL_MIN) "최대 15시간까지 정할 수 있습니다" else " ", color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {
@@ -120,7 +120,7 @@ private fun GoalDialog(initial: Int, onDismiss: () -> Unit, onSaved: () -> Unit)
 @Composable
 private fun DevPanel() = Panel {
     Text("개발자용 ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
-    Text("잠금 해제 비밀번호는 0000. 캐시는 다시 켤 때마다 채워집니다.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text("잠금 해제 비밀번호는 0000입니다. 캐시는 다시 켤 때마다 채워집니다.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text("결과 화면 미리 보기 (구간)")
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(5L, 20L, 45L, 90L, 150L, 200L).forEachIndexed { i, m ->

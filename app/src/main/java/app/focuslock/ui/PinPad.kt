@@ -84,13 +84,13 @@ fun PinPad(title: String, hint: String = " ", onCancel: (() -> Unit)?, onComplet
 @Composable
 fun PinSetup(onCancel: (() -> Unit)?, onDone: () -> Unit) {
     var first by remember { mutableStateOf<String?>(null) }
-    var hint by remember { mutableStateOf("풀어 줄 사람이 정해 줘") }
+    var hint by remember { mutableStateOf("잠금을 풀어 줄 분이 정해 주세요") }
     val f = first
     if (f == null) key(hint) { PinPad("새 비밀번호 4자리", hint, onCancel) { first = it; null } }
     else key(f) {
-        PinPad("한 번 더", "같은 번호를 다시 눌러 줘", { first = null }) { pin ->
-            if (pin != f) { hint = "두 번이 달라. 처음부터 다시"; first = null; null }
-            else AppGraph.settings.setPin(f, pin).fold({ onDone(); null }, { it.message ?: "안 됐어" })
+        PinPad("한 번 더 입력", "같은 번호를 다시 눌러 주세요", { first = null }) { pin ->
+            if (pin != f) { hint = "두 번호가 다릅니다. 처음부터 다시 입력해 주세요"; first = null; null }
+            else AppGraph.settings.setPin(f, pin).fold({ onDone(); null }, { it.message ?: "처리하지 못했습니다" })
         }
     }
 }
