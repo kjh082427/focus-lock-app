@@ -16,9 +16,9 @@ import app.focuslock.platform.AppGraph
 import kotlinx.coroutines.launch
 
 private val attackLine = mapOf(
-    GameClass.WARRIOR to "바로 앞에서 크게 벤다",
-    GameClass.ROGUE to "한 걸음 뛰어들어 찌른다",
-    GameClass.MAGE to "멀리서 마법을 쏜다. 맨손도 된다",
+    GameClass.WARRIOR to "바로 앞에서 크게 벱니다",
+    GameClass.ROGUE to "한 걸음 뛰어들어 찌릅니다",
+    GameClass.MAGE to "멀리서 마법을 쏩니다. 맨손으로도 쓸 수 있습니다",
 )
 
 @Composable
@@ -29,8 +29,8 @@ fun ClassPickScreen() {
     var err by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("직업 골라", style = MaterialTheme.typography.headlineSmall)
-        Text("나중에 캐릭터 탭에서 바꿀 수 있어. 처음 고르면 300캐시 줄게", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("직업을 골라 주세요", style = MaterialTheme.typography.headlineSmall)
+        Text("나중에 캐릭터 탭에서 바꿀 수 있습니다. 처음 고르면 300캐시를 드립니다", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Segments(Gender.values().toList(), gender, { it.label }) { gender = it }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             GameClass.values().forEach { c ->
@@ -54,7 +54,7 @@ fun ClassPickScreen() {
         err?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         PrimaryButton("${cls.label}로 시작", enabled = !busy) {
             busy = true
-            scope.launch { AppGraph.character.chooseClass(cls, gender).onFailure { err = it.message ?: "안 됐어" }; busy = false }
+            scope.launch { AppGraph.character.chooseClass(cls, gender).onFailure { err = it.message ?: "처리하지 못했습니다" }; busy = false }
         }
     }
 }

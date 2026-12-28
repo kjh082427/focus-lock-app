@@ -24,13 +24,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.focuslock.platform.AppGraph
 import app.focuslock.platform.FocusAccessibilityService
+import kotlinx.coroutines.delay
 
 data class SetupStatus(
     val accessibility: Boolean, val dnd: Boolean, val battery: Boolean, val alarm: Boolean, val notif: Boolean,
+    /** 설정에는 켜져 있는데 실제로는 멈춘 상태(강제 종료 뒤 등). */
+    val stalled: Boolean = false,
 ) {
-    /** 꺼진 첫 권한의 이름. 다 켜졌으면 null. */
-    val missing: String? get() = when {
+    /** 홈에 보여 줄 경고. 다 켜졌으면 null. */
+    val warning: String? get() = if (stalled) "접근성이 멈춰 있습니다. 눌러서 다시 켜기" else missing?.let { "$it 권한이 꺼져 있습니다. 눌러서 켜기" }
+    private val missing: String? get() = when {
         !accessibility -> "접근성"
         !dnd -> "방해 금지 접근"
         !battery -> "배터리 최적화 제외"
@@ -40,17 +45,25 @@ data class SetupStatus(
     }
 }
 
-fun readSetup(c: Context): SetupStatus {
+/** [alive]: 접근성 서비스가 실제로 연결돼 있는지. */
+fun readSetup(c: Context, alive: Boolean): SetupStatus {
     val me = ComponentName(c, FocusAccessibilityService::class.java)
     val enabled = Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
         .split(':').any { ComponentName.unflattenFromString(it) == me }
     return SetupStatus(
-        accessibility = enabled,
+        accessibility = enabled && alive, stalled = enabled && !alive,
         dnd = c.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted,
         battery = c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName),
         alarm = c.getSystemService(AlarmManager::class.java).canScheduleExactAlarms(),
         notif = c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
     )
+}
+
+/** 다른 앱을 실제로 막을 수 있는 상태인지. 앱이 막 켜졌을 때는 서비스가 조금 늦게 붙으므로 잠깐은 멈춘 것으로 보지 않는다. */
+@Composable
+fun blockerAlive(): Boolean {
+    val connected by FocusAccessibilityService.connected.collectAsState()
+    return produceState(true, connected) { if (!connected) delay(AppGraph.BLOCKER_WAIT_MS); value = connected }.value
 }
 
 private class Step(val title: String, val why: String, val button: String, val action: () -> Unit)
@@ -63,7 +76,11 @@ fun OnboardingScreen(status: SetupStatus, hasPin: Boolean, onPinSet: () -> Unit)
     fun open(i: Intent) { runCatching { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
     val pkg = Uri.parse("package:${c.packageName}")
     val steps = listOf(
-        Step("접근성 켜기", "잠금 중에 다른 앱을 막으려면 필요합니다. 설정의 '설치된 앱'에서 '집중 잠금'을 켜 주세요. 화면 내용은 읽지 않습니다.", "설정 열기") {
+        Step(
+            if (status.stalled) "접근성 다시 켜기" else "접근성 켜기",
+            if (status.stalled) "설정에는 켜져 있지만 작동하지 않아 다른 앱을 막을 수 없습니다. 설정의 '설치된 앱'에서 '집중 잠금'을 껐다가 다시 켜 주세요."
+            else "잠금 중에 다른 앱을 막으려면 필요합니다. 설정의 '설치된 앱'에서 '집중 잠금'을 켜 주세요. 화면 내용은 읽지 않습니다.", "설정 열기",
+        ) {
             open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         },
         Step("방해 금지 접근 허용", "잠금 중에 알림이 화면을 켜지 않게 하는 데 필요합니다. 목록에서 '집중 잠금'을 허용해 주세요.", "설정 열기") {

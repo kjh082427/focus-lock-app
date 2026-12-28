@@ -25,7 +25,7 @@ fun CharacterShopScreen() {
     val gender = s.gender ?: return
 
     fun run(block: suspend () -> Result<Unit>) = scope.launch {
-        block().onFailure { snack.showSnackbar(it.message ?: "안 됐어") }
+        block().onFailure { snack.showSnackbar(it.message ?: "처리하지 못했습니다") }
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -43,7 +43,7 @@ fun CharacterShopScreen() {
                 val equipped = s.equipped[slot] == item.id
                 val owned = item.id in s.owned
                 ShopRow(
-                    item.name, if (equipped) "누르면 벗어" else null,
+                    item.name, if (equipped) "누르면 벗습니다" else null,
                     when { equipped -> "장착 중"; owned -> "보유"; else -> "%,d".format(item.price) }, equipped, free,
                     onClick = {
                         when {

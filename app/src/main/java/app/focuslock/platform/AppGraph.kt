@@ -26,6 +26,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -86,6 +88,8 @@ object AppGraph {
         }.onFailure { Log.w("AppGraph", "screen wake blocked", it) }
     }
 
+    const val BLOCKER_WAIT_MS = 3_000L
+
     suspend fun awaitRecovered() = _recovered.await()
 
     /** 모든 복구 진입점(앱 시작·접근성 연결·부팅·알람)이 부른다. 여러 번 불러도 안전. */
@@ -103,7 +107,10 @@ object AppGraph {
     /** UI의 잠금 시작 경로. 복구가 끝나기 전에는 start()를 부르지 않는다. */
     suspend fun startLock(mode: LockMode, durationMs: Long?, notifOn: Boolean): Result<Unit> {
         awaitRecovered()
-        return lockEngine.start(mode, durationMs, notifOn).onSuccess { startService() }
+        // 접근성이 작동하지 않으면 잠가도 아무것도 막지 못한다. 앱이 막 켜졌으면 연결될 때까지 잠깐 기다린다.
+        withTimeoutOrNull(BLOCKER_WAIT_MS) { FocusAccessibilityService.connected.first { it } }
+            ?: return Result.failure(IllegalStateException("접근성이 작동하지 않아 잠글 수 없습니다. 휴대폰의 접근성 설정에서 '집중 잠금'을 껐다가 다시 켜 주세요"))
+        return lockEngine.start(mode, durationMs, notifOn).onSuccess { startService(); FocusAccessibilityService.watchLock() }
     }
 
     suspend fun unlock(pin: String): Result<FinishResult> =

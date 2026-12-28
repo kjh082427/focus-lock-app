@@ -22,7 +22,7 @@ import java.time.LocalDate
 
 private data class Today(val totalMs: Long, val goalMs: Long, val streak: Int)
 
-/** [refresh]: 앱이 다시 앞으로 올 때마다 바뀌는 값(잠금 종료 후 기록 다시 읽기). [missing]: 꺼진 권한 이름. */
+/** [refresh]: 앱이 다시 앞으로 올 때마다 바뀌는 값(잠금 종료 후 기록 다시 읽기). [missing]: 꺼지거나 멈춘 권한 경고. */
 @Composable
 fun HomeScreen(ready: Boolean, missing: String?, refresh: Int, onFixSetup: () -> Unit) {
     val repo = AppGraph.repository
@@ -47,8 +47,8 @@ fun HomeScreen(ready: Boolean, missing: String?, refresh: Int, onFixSetup: () ->
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             (update as? UpdateState.Available)?.let { u ->
                 Panel(Modifier.clip(MaterialTheme.shapes.large).clickable { scope.launch { Updater.install(ctx, u) } }) {
-                    Text("새 버전 ${u.version} 나왔어", style = MaterialTheme.typography.titleMedium)
-                    Text("누르면 앱 안에서 바로 업데이트해", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("새 버전(${u.version})이 나왔습니다", style = MaterialTheme.typography.titleMedium)
+                    Text("누르면 앱 안에서 바로 업데이트합니다", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             (update as? UpdateState.Downloading)?.let { Text("업데이트 받는 중 ${it.percent}%", color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -71,7 +71,7 @@ fun HomeScreen(ready: Boolean, missing: String?, refresh: Int, onFixSetup: () ->
         Spacer(Modifier.height(14.dp))
         missing?.let {
             Text(
-                "$it 권한이 꺼져 있습니다. 눌러서 켜기", color = MaterialTheme.colorScheme.error,
+                it, color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.fillMaxWidth().clickable(onClick = onFixSetup).padding(vertical = 12.dp),
             )
         }
@@ -110,11 +110,11 @@ private fun LockSheet(onDismiss: () -> Unit, onStart: suspend (LockMode, Long?, 
         ) {
             Segments(listOf(LockMode.TIMED, LockMode.UNLIMITED), mode, { if (it == LockMode.TIMED) "시간 잠금" else "무제한 잠금" }) { mode = it }
             if (mode == LockMode.TIMED) TimeWheel(minutes, 23) { minutes = it }
-            else Text("비밀번호를 눌러야만 풀려", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else Text("비밀번호를 입력해야만 풀립니다", color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("알림", style = MaterialTheme.typography.titleMedium)
-                    Text("잠글 때만 정할 수 있어. 잠금 중엔 못 바꿔.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("잠글 때만 정할 수 있습니다. 잠금 중에는 바꿀 수 없습니다.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(notif, { notif = it })
             }

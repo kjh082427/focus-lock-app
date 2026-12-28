@@ -77,7 +77,7 @@ object Updater {
 
     suspend fun check() {
         _state.value = UpdateState.Checking
-        _state.value = guard("업데이트를 확인하지 못했어. 인터넷을 확인해 줘") {
+        _state.value = guard("업데이트를 확인하지 못했습니다. 인터넷 연결을 확인해 주세요") {
             val c = open(BuildConfig.UPDATE_URL)
             try {
                 if (c.responseCode == 404) UpdateState.Latest // 아직 올린 배포가 없음
@@ -90,14 +90,14 @@ object Updater {
         val app = context.applicationContext
         val pm = app.packageManager
         // 설치하면 앱이 한 번 꺼지므로 잠금 중에는 하지 않는다.
-        if (AppGraph.repository.lockState().active) { _state.value = UpdateState.Failed("잠금 중에는 업데이트할 수 없어"); return }
+        if (AppGraph.repository.lockState().active) { _state.value = UpdateState.Failed("잠금 중에는 업데이트할 수 없습니다"); return }
         if (!pm.canRequestPackageInstalls()) {
             context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${app.packageName}")))
             return // 상태는 Available 그대로 — 허용하고 돌아와 다시 누른다
         }
         offer = u
         _state.value = UpdateState.Downloading(0)
-        _state.value = guard("업데이트를 받지 못했어. 다시 해 줘") {
+        _state.value = guard("업데이트를 받지 못했습니다. 다시 시도해 주세요") {
             val apk = File(app.cacheDir, "update.apk")
             download(u.apkUrl, apk)
             val info = pm.getPackageArchiveInfo(apk.path, 0)
@@ -108,7 +108,7 @@ object Updater {
         }
     }
 
-    internal fun onInstallFailed() { _state.value = UpdateState.Failed("설치하지 못했어. 다시 해 줘") }
+    internal fun onInstallFailed() { _state.value = UpdateState.Failed("설치하지 못했습니다. 다시 시도해 주세요") }
     internal fun onInstallCancelled() { _state.value = offer ?: UpdateState.Idle }
 
     private fun open(url: String) = (URL(url).openConnection() as HttpURLConnection).apply {
